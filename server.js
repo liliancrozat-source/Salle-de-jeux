@@ -6,6 +6,7 @@ const http = require("http");
 const path = require("path");
 const crypto = require("crypto");
 const { Server } = require("socket.io");
+const partage = require("./partage");
 
 const JEUX = {
   "qui-de-nous": require("./jeux/qui-de-nous"),
@@ -92,6 +93,7 @@ function detacher(socket) {
 }
 
 io.on("connection", (socket) => {
+  partage.brancher(socket);
   const rep = (cb, x) => typeof cb === "function" && cb(x);
   const maSalle = () => salles.get(socket.data.salle);
   const moi = () => {
