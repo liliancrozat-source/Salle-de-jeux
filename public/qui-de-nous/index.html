@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qui de nous ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout : une colonne façon soirée entre potes, bandeau collant, cartes de question qui changent de couleur selon le mini-jeu */
+:root{
+  --fond:#1b1426;
+  --fond-2:#251c33;
+  --carte:#30253f;
+  --ligne:#43365a;
+  --encre:#f6efe6;
+  --encre-2:#b9aec8;
+  --accent:#ff8a5c;
+  --menthe:#6fd6b2;
+  --ciel:#8fb8ff;
+  --or:#ffd36e;
+  --jeu:var(--accent);
+  --display:"Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme:dark;
+}
+body.j-qui{--jeu:var(--accent)}
+body.j-note{--jeu:var(--menthe)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+html,body{min-height:100%}
+body{background:var(--fond);color:var(--encre);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:11;background:var(--fond)}
+button,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--fond);border-bottom:1px solid var(--ligne)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.marque{font-family:var(--display);font-weight:800;font-size:19px;flex:none}
+.marque i{font-style:normal;color:var(--accent)}
+.etat{flex:1;min-width:0;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--encre-2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;background:var(--fond-2);border:1px solid var(--ligne);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+
+main.wrap{padding-block:28px 56px;display:flex;flex-direction:column;gap:20px}
+
+/* accueil */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.bulles{display:flex;gap:6px}
+.bulles span{width:44px;height:44px;border-radius:50% 50% 50% 8px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:22px;color:#1b1426}
+.bulles span:nth-child(1){background:var(--accent);transform:rotate(-8deg)}
+.bulles span:nth-child(2){background:var(--menthe);transform:translateY(-6px)}
+.bulles span:nth-child(3){background:var(--ciel);transform:rotate(8deg)}
+.hero h1{font-size:clamp(48px,15vw,86px);line-height:.92}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.intro{color:var(--encre-2);max-width:42ch}
+.panneau{border:1px solid var(--ligne);border-radius:22px;background:var(--fond-2);padding:18px;display:flex;flex-direction:column;gap:14px}
+.panneau h2{font-size:24px}
+.lab{font-weight:600;font-size:15px}
+.champ{font-size:17px;font-weight:600;background:var(--fond);border:1px solid var(--ligne);border-radius:12px;padding:11px 14px;width:100%;min-width:0}
+.champ:focus{outline:2px solid var(--or);border-color:var(--or)}
+.code-in{font-family:var(--mono);text-transform:uppercase;letter-spacing:.3em;text-align:center}
+.rang{display:flex;gap:8px}
+.rang .cta{width:auto;flex:none;padding-inline:20px}
+.err{color:#ff7b7b;font-weight:600;min-height:1.3em;font-size:14.5px}
+.info{color:var(--encre-2);font-size:14px}
+.reglage{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-width:42px;padding:8px 10px;border-radius:12px;border:1px solid var(--ligne);background:var(--fond);font-weight:700;cursor:pointer;font-family:var(--mono);font-size:15px}
+.seg button.on{background:var(--or);border-color:var(--or);color:#1b1426}
+.sep{display:flex;align-items:center;gap:10px;color:var(--encre-2);font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--ligne)}
+.jeux-l{display:flex;flex-direction:column;gap:10px}
+.jeu-l{display:grid;grid-template-columns:12px 1fr;gap:12px;align-items:start}
+.jeu-l i{width:12px;height:12px;border-radius:4px;margin-top:6px}
+.jeu-l b{display:block;font-family:var(--display);font-size:17px}
+.jeu-l span{color:var(--encre-2);font-size:14px}
+
+/* boutons */
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:999px;background:var(--jeu);color:#1b1426;font-weight:700;font-size:18px;padding:15px 24px;cursor:pointer;transition:transform .12s ease}
+.cta:active{transform:translateY(1px)}
+.cta:disabled{opacity:.35;cursor:not-allowed}
+.ghost{width:100%;background:transparent;border:1px solid var(--ligne);border-radius:999px;padding:12px 20px;font-weight:600;cursor:pointer}
+.lien{background:none;border:0;color:var(--encre-2);text-decoration:underline;cursor:pointer;font-size:14px;padding:4px;align-self:center}
+
+/* scènes */
+.entete{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.tag{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--encre-2)}
+.entete h2{font-size:clamp(30px,9vw,42px);line-height:1.05;color:var(--jeu)}
+.regle{color:var(--encre-2);max-width:42ch;font-size:15px}
+.question{border-radius:22px;background:var(--jeu);color:#1b1426;padding:22px 20px;text-align:center;display:flex;flex-direction:column;gap:6px;box-shadow:0 18px 40px -24px rgba(0,0,0,.8)}
+.question small{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.12em;opacity:.75}
+.question b{font-family:var(--display);font-weight:800;font-size:clamp(24px,7vw,32px);line-height:1.12;text-wrap:balance}
+.question .grosse{font-size:clamp(40px,13vw,64px);line-height:1}
+.boite{border:1px solid var(--ligne);border-radius:18px;background:var(--fond-2);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.boite h3{font-size:20px}
+.notes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.notes button{aspect-ratio:1;border-radius:14px;border:1.5px solid var(--ligne);background:var(--carte);font-family:var(--display);font-weight:800;font-size:20px;cursor:pointer}
+.notes button.sel{background:var(--jeu);border-color:var(--jeu);color:#1b1426}
+.grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nom-b{background:var(--carte);border:1.5px solid var(--ligne);border-radius:14px;padding:13px 12px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;min-width:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.nom-b.sel{border-color:var(--jeu);box-shadow:0 0 0 2px var(--jeu)}
+.ini{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800;color:#1b1426}
+.statut{font-size:14.5px;color:var(--encre-2);text-align:center}
+.statut b{color:var(--encre)}
+.statut.ok{color:var(--menthe);font-weight:600}
+.attente{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.attente span{font-size:13px;border:1px solid var(--ligne);border-radius:999px;padding:3px 10px;color:var(--encre-2)}
+.attente span.fait{border-color:var(--menthe);color:var(--menthe)}
+.lignes{display:flex;flex-direction:column}
+.lg{display:flex;align-items:center;gap:10px;padding-block:9px;border-bottom:1px solid var(--ligne)}
+.lg:last-child{border-bottom:0}
+.lg b{flex:1;min-width:0;overflow-wrap:anywhere}
+.lg span{font-weight:700;text-align:right;overflow-wrap:anywhere;max-width:60%}
+.lg .ok{color:var(--menthe)}
+.lg .ko{color:var(--encre-2)}
+.lg.top b,.lg.top span{color:var(--or)}
+.revele{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.revele .grand{font-family:var(--display);font-weight:800;font-size:clamp(34px,11vw,52px);line-height:1;color:var(--jeu)}
+.recap{display:flex;flex-direction:column;gap:8px}
+.recap div{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14.5px}
+.recap i{font-style:normal;font-family:var(--mono);color:var(--encre-2)}
+
+/* salle */
+.code-partie{display:flex;gap:10px;justify-content:center}
+.code-partie span{font-family:var(--mono);font-weight:500;font-size:clamp(36px,11vw,56px);width:1.4em;height:1.6em;display:grid;place-items:center;background:var(--carte);border:2px solid var(--accent);border-radius:14px}
+.liste-j{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.liste-j span.j{display:inline-flex;align-items:center;gap:8px;background:var(--carte);border:1px solid var(--ligne);border-radius:999px;padding:5px 14px 5px 5px;font-weight:600;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+
+.voile{position:fixed;inset:0;z-index:30;background:rgba(10,6,16,.82);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.voile .boite{max-width:380px;width:100%}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;width:max-content;max-width:calc(100vw - 32px);background:var(--encre);color:var(--fond);border-radius:14px;padding:12px 16px;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.liste-j span.j{animation:none}.cta{transition:none}}
+:root{--violet:#b9a2ff;--rose:#ff9fd2;--pomme:#a8e06c}
+body.j-prefere{--jeu:var(--pomme)}
+.deux.pref{grid-template-columns:1fr;gap:8px}
+.deux.pref .gros-b{font-size:19px;padding:18px 14px;line-height:1.2}
+.gros-b.sel{background:var(--jeu);color:#1b1426}
+.ou{text-align:center;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--encre-2)}
+.split{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding-block:8px;border-bottom:1px solid var(--ligne)}
+.split:last-child{border-bottom:0}
+.split .n{font-family:var(--mono);color:var(--jeu);font-size:18px}
+.split small{grid-column:1/-1;color:var(--encre-2);font-size:14px}
+body.j-jamais{--jeu:var(--ciel)}
+body.j-combien{--jeu:var(--violet)}
+body.j-bac{--jeu:var(--or)}
+body.j-pareil{--jeu:var(--rose)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gros-b{border:2px solid var(--jeu);background:var(--carte);border-radius:18px;padding:22px 10px;font-family:var(--display);font-weight:800;font-size:22px;cursor:pointer}
+.gros-b:active{background:var(--jeu);color:#1b1426}
+.noms{font-weight:600}
+.chrono{align-self:center;font-family:var(--mono);font-size:30px;font-weight:500;border:2px solid var(--jeu);border-radius:999px;padding:4px 22px;color:var(--jeu)}
+.chrono.urgent{color:#ff7b7b;border-color:#ff7b7b}
+.bac{display:flex;flex-direction:column;gap:10px}
+.bac-l{display:flex;flex-direction:column;gap:4px}
+.bac-l span{font-weight:700;font-size:14.5px}
+.groupes{display:flex;flex-direction:column;gap:10px}
+.groupe{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border:1px solid var(--ligne);border-radius:16px;background:var(--fond-2);padding:12px 16px}
+.groupe b{font-family:var(--display);font-size:20px;overflow-wrap:anywhere}
+.groupe .n{font-family:var(--mono);font-size:20px;color:var(--jeu)}
+.groupe small{grid-column:1/-1;color:var(--encre-2);font-size:14px}
+.groupe.top{border-color:var(--jeu);box-shadow:0 0 0 2px var(--jeu)}
+.cm-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cm-n{font-family:var(--mono);font-size:13px;color:var(--jeu)}
+.cm-q{font-weight:600}
+.retour{flex:none;color:var(--encre-2);text-decoration:none;font-size:14px;font-weight:600}
+.liste-j span.j.hors{opacity:.45}
+#hors-ligne{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:35;background:#ff7b7b;color:#1b1426;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="retour" href="/" aria-label="Retour aux jeux">← Jeux</a><div class="marque">Qui de nous <i>?</i></div>
+  <div class="etat" id="etat"></div>
+  <button class="pill" id="b-menu" type="button" hidden>Partie</button>
+</div></div>
+<main class="wrap" id="scene"></main>
+<div class="voile" id="voile" hidden></div>
+
+<div id="hors-ligne" hidden>Connexion perdue, reconnexion…</div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function(){
+  var JEUX={
+    qui:{nom:"Qui a répondu ça ?",couleur:"var(--accent)",
+      regle:"Tout le monde répond en secret à la même question sur soi. Ensuite, le jeu affiche une des réponses, sans dire de qui elle vient. À vous de deviner qui l'a écrite !"},
+    note:{nom:"Devine la note",couleur:"var(--menthe)",
+      regle:"Chacun donne en secret une note sur 20. Ensuite, le jeu tire un joueur au sort : les autres doivent deviner la note qu'il a mise."},
+    jamais:{nom:"Je n'ai jamais",couleur:"var(--ciel)",
+      regle:"Chacun dit en secret s'il l'a déjà fait ou jamais. Ensuite, devinez combien d'entre vous l'ont déjà fait. La révélation dit tout… et qui."},
+    combien:{nom:"Tu te mets combien ?",couleur:"var(--violet)",
+      regle:"Chacun son tour, un thème tombe : tu te notes de 1 à 10, puis tu reçois une question sur ce thème. Plus ta note est haute, plus elle est dure. Les réponses tombent à la fin du tour."},
+    bac:{nom:"Le petit bac",couleur:"var(--or)",
+      regle:"Une lettre, 7 catégories, 1 minute. Trouve un mot qui commence par la lettre pour chaque catégorie. Le chrono démarre sur ton écran, et tout s'envoie tout seul à la fin."},
+    prefere:{nom:"Tu préfères ?",couleur:"var(--pomme)",
+      regle:"Chacun fait son choix en secret entre deux options. Ensuite, le jeu tire un joueur au sort : les autres doivent deviner ce qu'il a choisi."},
+    pareil:{nom:"Pensez pareil",couleur:"var(--rose)",
+      regle:"Le jeu donne un thème, chacun écrit un mot en secret. Le but : répondre la même chose que les autres. On voit ensuite qui pense comme qui."}
+  };
+  var NIVEAUX=["question facile","question moyenne","question difficile"];
+  // ================= Outils =================
+  var $=function(id){return document.getElementById(id)};
+  function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function nettoyer(n){return String(n||"").replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim().slice(0,16)}
+  function nettoyerRep(t){return String(t==null?"":t).replace(/[<>`\\]/g,"").replace(/\s+/g," ").trim().slice(0,60)}
+  function clone(o){return o==null?o:JSON.parse(JSON.stringify(o))}
+  function melange(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function hasard(a){return a[Math.floor(Math.random()*a.length)]}
+  function attendre(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function etListe(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" et "+a[a.length-1]}
+  var TEINTES=["#ff8a5c","#6fd6b2","#8fb8ff","#ffd36e","#e48fd0","#b9a2ff","#9fe08a","#ff9fa8","#7fd8e8","#e8c49a"];
+  var MIN=3,MAX=10,TOURS_MIN=2,TOURS_MAX=10,ATTENTE_FORCER=45000;
+  var toastT=null;
+  function toast(m){var t=$("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},6500)}
+
+
+  // ================= Connexion au serveur =================
+  var socket=io({transports:["websocket","polling"]});
+  var JEU="qui-de-nous";
+  var MP={on:false,code:null,doc:null,V:null,pid:null,decalage:0,U:{cle:null,vals:{}}};
+  var REG={j:5,t:5};
+  try{var rg=JSON.parse(localStorage.getItem("qdn-reg")||"null");if(rg){REG.j=Math.max(MIN,Math.min(MAX,+rg.j||5));REG.t=Math.max(TOURS_MIN,Math.min(TOURS_MAX,+rg.t||5))}}catch(e){}
+  var TOKEN=null;try{TOKEN=localStorage.getItem("jeux-token")}catch(e){}
+  if(!TOKEN){TOKEN=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));try{localStorage.setItem("jeux-token",TOKEN)}catch(e){}}
+  function serveurNow(){return Date.now()+MP.decalage}
+  function nomDe(G,id){return (G&&G.noms&&G.noms[id])||"?"}
+  function normal(v){return String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^(le|la|les|l|un|une|des)\s+/,"").replace(/[^a-z0-9]/g,"").replace(/s$/,"")}
+  function agir(choix){
+    var G=MP.doc&&MP.doc.G;if(!G)return;
+    socket.emit("action",{cle:G.etape.cle,choix:choix});
+    MP.V.moi=choix;MP.V.attente.forEach(function(x){if(x.pid===MP.pid)x.fait=true});rendre();
+  }
+  socket.on("etat",function(m){
+    if(!MP.on||m.code!==MP.code)return;
+    MP.pid=m.moi;MP.decalage=m.now-Date.now();
+    var hors={};m.joueurs.forEach(function(j){if(!j.connecte)hors[j.pid]=1});
+    MP.V=m.vue;
+    MP.doc={code:m.code,etat:m.etat,joueurs:m.joueurs,createur:m.createur,reglages:m.reglages,hors:hors,G:m.vue?m.vue.G:null};
+    rendre();
+  });
+  socket.on("connect",function(){$("hors-ligne").hidden=true;if(MP.on&&MP.code)reprendre(MP.code)});
+  socket.on("disconnect",function(){if(MP.on)$("hors-ligne").hidden=false});
+  function reprendre(code){
+    socket.emit("rejoindre",{jeu:JEU,code:code,token:TOKEN,reprise:true},function(r){if(!r||r.err)quitter(r&&r.err)});
+  }
+  function err(t){var e=$("l-err");if(e)e.textContent=t||""}
+  function lireNom(){var n=nettoyer($("l-nom").value);if(n.length<2){err("Indique ton prénom d'abord.");$("l-nom").focus();return null}try{localStorage.setItem("qdn-nom",n)}catch(e){}return n}
+  function entrer(code){MP.on=true;MP.code=code;MP.doc=null;MP.V=null;try{localStorage.setItem("qdn-partie",code)}catch(e){}rendre()}
+  function creer(){
+    err("");var nom=lireNom();if(!nom)return;var b=$("l-creer");b.disabled=true;
+    socket.timeout(8000).emit("creer",{jeu:JEU,nom:nom,token:TOKEN,reglages:{joueurs:REG.j,tours:REG.t}},function(x,r){
+      if($("l-creer"))$("l-creer").disabled=false;
+      if(x||!r)return err("Le serveur ne répond pas. Réessaie.");
+      if(r.err)return err(r.err);
+      entrer(r.code);socket.emit("rejoindre",{jeu:JEU,code:r.code,token:TOKEN,reprise:true});
+    });
+  }
+  function rejoindre(){
+    err("");var nom=lireNom();if(!nom)return;
+    var code=$("l-code").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(code.length!==4){err("Le code fait 4 caractères.");$("l-code").focus();return}
+    var b=$("l-rejoindre");b.disabled=true;
+    socket.timeout(8000).emit("rejoindre",{jeu:JEU,code:code,nom:nom,token:TOKEN},function(x,r){
+      if($("l-rejoindre"))$("l-rejoindre").disabled=false;
+      if(x||!r)return err("Le serveur ne répond pas. Réessaie.");
+      if(r.err)return err(r.err);
+      entrer(code);
+    });
+  }
+  function lancer(){socket.emit("lancer",{},function(r){if(r&&r.err)toast(r.err)})}
+  function quitter(msg){
+    if(MP.on)socket.emit("quitter",{});
+    MP.on=false;MP.code=null;MP.doc=null;MP.V=null;
+    try{localStorage.removeItem("qdn-partie")}catch(e){}
+    rendre();if(msg)err(msg);
+  }
+  // ================= Rendu =================
+  function monAct(G){return MP.V&&MP.V.moi?{choix:MP.V.moi}:null}
+  function ini(G,id){var i=G.ordre.indexOf(id);return '<span class="ini" style="background:'+TEINTES[(i<0?0:i)%10]+'">'+esc(nomDe(G,id).charAt(0).toUpperCase())+'</span>'}
+  function entete(G,sous){
+    var J=JEUX[G.etape.jeu];
+    return '<div class="entete"><span class="tag">Tour '+G.tour+' sur '+G.nbTours+'</span><h2>'+J.nom+'</h2>'+(sous!==false?'<p class="regle">'+J.regle+'</p>':'')+'</div>';
+  }
+  function attenteHTML(G){
+    var L=(MP.V&&MP.V.attente)||[];
+    return '<div class="attente" id="cpt">'+L.map(function(x){return '<span class="'+(x.fait?"fait":"")+'">'+esc(nomDe(G,x.pid))+(x.fait?" ✓":"")+(MP.doc.hors[x.pid]?" · déconnecté":"")+'</span>'}).join("")+'</div>';
+  }
+  function lienForcer(G){
+    var e=G.etape,delai=e.fin?(e.fin-e.debut):ATTENTE_FORCER;
+    if(serveurNow()-e.debut<delai)return "";
+    return '<button type="button" class="lien" data-a="forcer">'+(MP.U.forcer?"Confirmer : continuer sans attendre":"Quelqu'un ne répond plus ? Continuer sans lui")+'</button>';
+  }
+  function attendreHTML(G,txt){return '<p class="statut ok">'+txt+'</p>'+attenteHTML(G)+lienForcer(G)}
+
+  function rendre(){
+    var sc=$("scene"),G=MP.doc&&MP.doc.G;
+    $("b-menu").hidden=!MP.on;
+    var enJeu=!!(G&&MP.doc.etat==="jeu");
+    document.body.className=enJeu&&G.etape.jeu?"j-"+G.etape.jeu:"";
+    var cle=enJeu?G.etape.cle:(MP.on?"salle":"accueil");
+    var change=MP.U.cle!==cle;
+    // ne pas effacer une réponse en cours de saisie quand un autre joueur valide
+    var ae=document.activeElement;
+    if(!change&&enJeu&&ae&&ae.classList&&ae.classList.contains("saisie")){var c=$("cpt");if(c)c.outerHTML=attenteHTML(G);return}
+    var y=window.scrollY;
+    if(change)MP.U={cle:cle,sel:null,vals:{},forcer:false,menu:MP.U.menu&&MP.on};
+    if(!MP.on)vueAccueil();
+    else if(!MP.doc){$("etat").textContent="Connexion";sc.innerHTML='<div class="entete"><span class="tag">Partie '+esc(MP.code)+'</span><h2>Connexion…</h2></div><button type="button" class="ghost" data-a="quitter">Annuler</button>'}
+    else if(!enJeu)vueSalle();
+    else vueJeu(G);
+    if(change)window.scrollTo(0,0);else window.scrollTo(0,y);
+    rendreVoile();
+    if(change&&enJeu&&!monAct(G)){var f=document.querySelector(".saisie");if(f&&G.etape.jeu!=="bac")setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},50)}
+    majChrono();
+  }
+
+  function segHTML(id,min,max,v){var h='<div class="seg" id="'+id+'" role="group">';for(var n=min;n<=max;n++)h+='<button type="button" class="'+(n===v?"on":"")+'" data-a="'+id+'" data-v="'+n+'" aria-pressed="'+(n===v)+'">'+n+'</button>';return h+'</div>'}
+  function vueAccueil(){
+    $("etat").textContent="";
+    var nom="";try{nom=localStorage.getItem("qdn-nom")||""}catch(e){}
+    var h='<div class="hero"><div class="bulles" aria-hidden="true"><span>?</span><span>!</span><span>?</span></div><h1>Qui de <em>nous</em> ?</h1>'+
+      '<p class="intro">Des petits jeux pour se découvrir entre potes, chacun sur son téléphone. Pas de score, pas de gagnant : juste des révélations.</p></div>'+
+      '<div class="panneau">'+
+        '<label class="lab" for="l-nom">Ton prénom</label><input class="champ" id="l-nom" maxlength="16" autocomplete="off" placeholder="Ton prénom" value="'+esc(nom)+'">'+
+        '<div class="reglage"><span class="lab">Nombre de joueurs</span>'+segHTML("s-j",MIN,MAX,REG.j)+'</div>'+
+        '<div class="reglage"><span class="lab">Nombre de tours</span>'+segHTML("s-t",TOURS_MIN,TOURS_MAX,REG.t)+'</div>'+
+        '<button type="button" class="cta" data-a="creer" id="l-creer" style="background:var(--accent)">Créer une partie</button>'+
+        '<div class="sep">ou</div>'+
+        '<div class="rang"><input class="champ code-in" id="l-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Code de la partie"><button type="button" class="cta" data-a="rejoindre" id="l-rejoindre" style="background:var(--menthe)">Rejoindre</button></div>'+
+        '<p class="err" id="l-err" role="status"></p><p class="info" id="l-info"></p></div>'+
+      '<div class="panneau"><h2>Les jeux</h2><div class="jeux-l">'+Object.keys(JEUX).map(function(k){var J=JEUX[k];
+        return '<div class="jeu-l"><i style="background:'+J.couleur+'"></i><div><b>'+J.nom+'</b><span>'+J.regle+'</span></div></div>'}).join("")+'</div>'+
+        '<p class="info">À chaque tour, un de ces jeux est tiré au sort.</p></div>';
+    $("scene").innerHTML=h;
+    $("l-code").addEventListener("keydown",function(e){if(e.key==="Enter")rejoindre()});
+  }
+
+  function vueSalle(){
+    var d=MP.doc,js=d.joueurs||[],n=js.length,max=d.reglages.joueurs||MAX,moiChef=d.createur===MP.pid,chef=js.filter(function(j){return j.pid===d.createur})[0];
+    $("etat").textContent="Salle d'attente";
+    $("scene").innerHTML='<div class="entete"><span class="tag">Code de la partie</span><h2 style="color:var(--accent)">Rejoignez-nous</h2><p class="regle">Les autres ouvrent le site, choisissent « Qui de nous ? » et tapent ce code.</p></div>'+
+      '<div class="code-partie">'+esc(d.code).split("").map(function(c){return '<span>'+c+'</span>'}).join("")+'</div>'+
+      '<div class="liste-j">'+js.map(function(j,i){return '<span class="j'+(j.connecte?"":" hors")+'"><span class="ini" style="background:'+TEINTES[i%10]+'">'+esc(j.nom.charAt(0).toUpperCase())+'</span>'+esc(j.nom)+(j.pid===MP.pid?" (toi)":"")+'</span>'}).join("")+'</div>'+
+      '<div class="boite"><h3>'+n+' joueur'+(n>1?"s":"")+' sur '+max+'</h3><p class="info">Partie en '+d.reglages.tours+' tours.'+(n<MIN?" Il faut au moins "+MIN+" joueurs.":"")+'</p></div>'+
+      (moiChef?'<button type="button" class="cta" data-a="lancer" style="background:var(--accent)"'+(n<MIN?" disabled":"")+'>'+(n<max&&n>=MIN?"Lancer à "+n+" joueurs":"Lancer la partie")+'</button>'
+        :'<p class="statut">En attente du lancement par <b>'+esc(chef?chef.nom:"l'hôte")+'</b>…</p>')+
+      '<button type="button" class="ghost" data-a="quitter-salle">Quitter la salle</button>';
+  }
+
+  function vueJeu(G){
+    var t=G.etape.type,h="";
+    $("etat").textContent=t==="fin"?"Fin de partie":"Tour "+G.tour+" / "+G.nbTours;
+    if(t==="cm-note"||t==="cm-rep")h=vueCombien(G);
+    else if(t==="repondre")h=G.etape.jeu==="bac"?vueBac(G):vueRepondre(G);
+    else if(t==="deviner")h=vueDeviner(G);
+    else if(t==="revele")h=vueRevele(G);
+    else h=vueFin(G);
+    $("scene").innerHTML=h;
+    [].forEach.call(document.querySelectorAll(".saisie"),function(inp){
+      inp.addEventListener("input",function(){MP.U.vals[inp.getAttribute("data-k")]=inp.value;var b=$("b-rep");if(b&&inp.id==="rep-in")b.disabled=!inp.value.trim()});
+      if(inp.id==="rep-in")inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&inp.value.trim())envoyerRep()});
+    });
+  }
+  function notesHTML(sel,act,max){var h='<div class="notes" role="group" aria-label="Note">';for(var n=(act==="jamais-dev"?0:1);n<=max;n++)h+='<button type="button" class="'+(sel===n?"sel":"")+'" data-a="'+act+'" data-v="'+n+'">'+n+'</button>';return h+'</div>'}
+  function champTexte(G,num,ph){var v=MP.U.vals.rep||"";
+    return '<input class="champ saisie" id="rep-in" data-k="rep" '+(num?'type="number" inputmode="numeric" min="0" max="99999"':'type="text" maxlength="60"')+' placeholder="'+ph+'" autocomplete="off" value="'+esc(v)+'" aria-label="Ta réponse">'+
+      '<button type="button" class="cta" id="b-rep" data-a="valider-rep"'+(v.trim()?"":" disabled")+'>Valider</button>'}
+
+  // ----- répondre (qui, note, jamais, pareil) -----
+  function vueRepondre(G){
+    var e=G.etape,a=monAct(G),q=e.question,h=entete(G);
+    if(e.jeu==="prefere"){
+      h+='<div class="question"><small>Choisis en secret</small><b>Tu préfères…</b></div>';
+      if(a)return h+attendreHTML(G,"Ton choix : "+esc(a.choix.rep==="a"?q.a:q.b)+". En attente des autres.");
+      return h+'<div class="deux pref">'+["a","b"].map(function(k){return '<button type="button" class="gros-b" data-a="pref-rep" data-v="'+k+'">'+esc(q[k])+'</button>'}).join('<span class="ou">ou</span>')+'</div>'+attenteHTML(G);
+    }
+    var etiq={note:"Ta note sur 20",jamais:"Toi, tu l'as déjà fait ?",pareil:"Écris le premier mot qui te vient",qui:"Réponds pour toi"}[e.jeu];
+    h+='<div class="question"><small>'+etiq+'</small><b>'+esc(q.q)+'</b></div>';
+    if(a){
+      var r=a.choix.rep,txt=e.jeu==="note"?r+"/20":e.jeu==="jamais"?(r==="oui"?"Déjà fait":r==="non"?"Jamais":"Je passe"):esc(r);
+      return h+attendreHTML(G,"Ta réponse : "+txt+". En attente des autres.");
+    }
+    if(e.jeu==="note")h+=notesHTML(MP.U.sel,"note-rep",20)+'<button type="button" class="cta" data-a="valider-note"'+(MP.U.sel?"":" disabled")+'>'+(MP.U.sel?"Valider "+MP.U.sel+"/20":"Choisis une note")+'</button>';
+    else if(e.jeu==="jamais")h+='<div class="deux"><button type="button" class="gros-b" data-a="jamais-rep" data-v="oui">Déjà fait</button><button type="button" class="gros-b" data-a="jamais-rep" data-v="non">Jamais</button></div>'+
+      '<button type="button" class="lien" data-a="jamais-rep" data-v="passe">Je préfère passer</button><p class="info" style="text-align:center">Personne ne voit ta réponse avant la révélation.</p>';
+    else if(e.jeu==="pareil")h+=champTexte(G,false,"Ton mot");
+    else h+=champTexte(G,q.t==="n",q.t==="n"?"Ton nombre":"Ta réponse")+'<p class="info" style="text-align:center">Personne ne verra que c\'est toi… sauf s\'ils devinent.</p>';
+    return h+attenteHTML(G);
+  }
+  function envoyerRep(){
+    var inp=$("rep-in");if(!inp)return;var G=MP.doc.G,e=G.etape,v=inp.value.trim();if(!v)return;
+    if(e.jeu==="qui"&&e.question&&e.question.t==="n"){var n=Math.round(+v.replace(",","."));if(!isFinite(n)||n<0){toast("Indique un nombre.");return}v=n}
+    else v=nettoyerRep(v);
+    inp.blur();
+    if(e.type==="cm-rep")agir({rep:v});else agir({rep:v});
+  }
+
+  // ----- deviner -----
+  function vueDeviner(G){
+    var e=G.etape,a=monAct(G),moiCible=!!e.moiCible,h=entete(G,false);
+    var cn=e.cible?esc(nomDe(G,e.cible)):"";
+    if(e.jeu==="jamais"){
+      h+='<div class="question"><small>Combien d\'entre vous l\'ont déjà fait ?</small><b>'+esc(e.question.q)+'</b></div>';
+      if(a)return h+attendreHTML(G,"Tu dis : "+a.choix.dev+" sur "+e.total+". En attente des autres.");
+      h+='<p class="statut">'+e.total+' personnes ont répondu. D\'après toi, combien l\'ont déjà fait ?</p>'+notesHTML(MP.U.sel,"jamais-dev",e.total)+
+        '<button type="button" class="cta" data-a="valider-dev"'+(MP.U.sel!=null?"":" disabled")+'>'+(MP.U.sel!=null?"Je dis "+MP.U.sel:"Choisis un nombre")+'</button>';
+      return h+attenteHTML(G);
+    }
+    if(e.jeu==="prefere"){
+      var q=e.question;
+      h+='<div class="question"><small>Qu\'a choisi '+cn+' ?</small><b>Tu préfères…</b></div>';
+      if(moiCible)return h+'<div class="boite"><h3>C\'est toi qu\'on doit deviner !</h3><p>Tu as choisi : <b>'+esc(q[e.monChoix])+'</b>. Garde ton sérieux.</p></div>'+attenteHTML(G)+lienForcer(G);
+      if(a)return h+attendreHTML(G,"Pour toi, "+cn+" a choisi : "+esc(q[a.choix.dev])+". En attente des autres.");
+      h+='<div class="deux pref">'+["a","b"].map(function(k){return '<button type="button" class="gros-b'+(MP.U.sel===k?" sel":"")+'" data-a="pref-dev" data-v="'+k+'">'+esc(q[k])+'</button>'}).join('<span class="ou">ou</span>')+'</div>'+
+        '<button type="button" class="cta" data-a="valider-dev"'+(MP.U.sel?"":" disabled")+'>'+(MP.U.sel?"Valider":"Choisis une option")+'</button>';
+      return h+attenteHTML(G);
+    }
+    if(e.jeu==="qui"){
+      h+='<div class="question"><small>'+esc(e.question.q)+'</small><span>Quelqu\'un a répondu :</span><b class="'+(e.question.t==="n"?"grosse":"")+'">'+esc(e.affiche)+'</b></div>';
+      if(moiCible)return h+'<div class="boite"><h3>C\'est ta réponse !</h3><p>Fais comme si de rien n\'était pendant que les autres cherchent.</p></div>'+attenteHTML(G)+lienForcer(G);
+      if(a)return h+attendreHTML(G,"Tu as choisi "+esc(nomDe(G,a.choix.dev))+". En attente des autres.");
+      var sel=MP.U.sel;
+      h+='<p class="statut">Qui a écrit ça, d\'après toi ?</p><div class="grille">'+G.ordre.filter(function(id){return id!==MP.pid}).map(function(id){
+        return '<button type="button" class="nom-b'+(sel===id?" sel":"")+'" data-a="pick" data-id="'+id+'">'+ini(G,id)+esc(nomDe(G,id))+'</button>'}).join("")+'</div>'+
+        '<button type="button" class="cta" data-a="valider-dev"'+(sel?"":" disabled")+'>'+(sel?"C'est "+esc(nomDe(G,sel))+" !":"Choisis un joueur")+'</button>';
+      return h+attenteHTML(G);
+    }
+    h+='<div class="question"><small>La note de '+cn+'</small><b>'+esc(e.question.q)+'</b></div>';
+    if(moiCible)return h+'<div class="boite"><h3>C\'est toi qu\'on doit deviner !</h3><p>Tu as mis <b>'+e.monChoix+'/20</b>. Garde ton sérieux pendant que les autres cherchent.</p></div>'+attenteHTML(G)+lienForcer(G);
+    if(a)return h+attendreHTML(G,"Pour toi, "+cn+" a mis "+a.choix.dev+"/20. En attente des autres.");
+    h+='<p class="statut">D\'après toi, combien '+cn+' a mis ?</p>'+notesHTML(MP.U.sel,"note-dev",20)+
+      '<button type="button" class="cta" data-a="valider-dev"'+(MP.U.sel?"":" disabled")+'>'+(MP.U.sel?"Je dis "+MP.U.sel+"/20":"Choisis une note")+'</button>';
+    return h+attenteHTML(G);
+  }
+
+  // ----- tu te mets combien -----
+  function vueCombien(G){
+    var e=G.etape,c=G.cm,moi=e.qui===MP.pid,qn=esc(nomDe(G,e.qui)),a=monAct(G),h=entete(G,c.i===0);
+    h+='<p class="statut">Joueur '+(c.i+1)+' sur '+c.ordre.length+'</p>';
+    if(e.type==="cm-note"){
+      h+='<div class="question"><small>'+(moi?"À toi !":"Au tour de "+qn)+'</small><b>Tu te mets combien en '+esc(e.theme)+' ?</b></div>';
+      if(moi&&!a)h+='<p class="statut">Note-toi de 1 à 10. Attention : plus ta note est haute, plus ta question sera dure.</p>'+notesHTML(MP.U.sel,"cm-note",10)+
+        '<button type="button" class="cta" data-a="valider-cm-note"'+(MP.U.sel?"":" disabled")+'>'+(MP.U.sel?"Je me mets "+MP.U.sel+"/10":"Choisis ta note")+'</button>';
+      else h+='<p class="statut"><b>'+qn+'</b> réfléchit à sa note…</p>'+lienForcer(G);
+    }else{
+      h+='<div class="question"><small>'+qn+' se met '+e.note+'/10 en '+esc(e.theme)+' · '+NIVEAUX[e.niv]+'</small><b>'+esc(e.q)+'</b></div>';
+      if(moi&&!a)h+=champTexte(G,false,"Ta réponse")+'<p class="info" style="text-align:center">Ta réponse sera révélée à tout le monde à la fin du tour.</p>';
+      else h+='<p class="statut"><b>'+qn+'</b> écrit sa réponse… Elle sera révélée à la fin du tour.</p>'+lienForcer(G);
+    }
+    var faits=c.ordre.slice(0,c.i).filter(function(id){return c.res[id]&&!c.res[id].absent});
+    if(faits.length)h+='<div class="boite"><h3>Déjà passés</h3><div class="lignes">'+faits.map(function(id){var r=c.res[id];
+      return '<div class="lg"><b>'+esc(nomDe(G,id))+'</b><span>'+r.note+'/10 en '+esc(r.theme)+'</span></div>'}).join("")+'</div><p class="info">Les réponses tombent à la fin du tour.</p></div>';
+    return h;
+  }
+
+  // ----- petit bac -----
+  function bacRestant(G){return Math.max(0,G.etape.duree-Math.floor((serveurNow()-G.etape.debut)/1000))}
+  function vueBac(G){
+    var e=G.etape,a=monAct(G),h=entete(G);
+    h+='<div class="question bac-q"><small>La lettre</small><b class="grosse">'+e.lettre+'</b></div>';
+    if(a){var r=a.choix.rep||[];return h+'<div class="boite"><h3>Tes mots</h3><div class="lignes">'+e.cats.map(function(c,i){return '<div class="lg"><b>'+esc(c)+'</b><span>'+(r[i]?esc(r[i]):"—")+'</span></div>'}).join("")+'</div></div>'+attendreHTML(G,"C'est envoyé. En attente des autres.")}
+    var rest=bacRestant(G);
+    h+='<div class="chrono" id="chrono" aria-live="off">'+rest+' s</div><div class="bac">'+e.cats.map(function(c,i){
+      return '<label class="bac-l"><span>'+esc(c)+'</span><input class="champ saisie" data-k="b'+i+'" type="text" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="'+e.lettre+'…" value="'+esc(MP.U.vals["b"+i]||"")+'"></label>'}).join("")+'</div>'+
+      '<button type="button" class="cta" data-a="bac-fini">J\'ai fini</button>';
+    return h+attenteHTML(G);
+  }
+  function envoyerBac(){
+    var G=MP.doc&&MP.doc.G;if(!G||G.etape.jeu!=="bac"||G.etape.type!=="repondre"||monAct(G))return;
+    var v=G.etape.cats.map(function(_,i){var el=document.querySelector('[data-k="b'+i+'"]');return nettoyerRep(el?el.value:(MP.U.vals["b"+i]||"")).slice(0,30)});
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    agir({rep:v});
+  }
+  function majChrono(){
+    var G=MP.doc&&MP.doc.G;if(!G||!MP.doc||MP.doc.etat!=="jeu"||G.etape.jeu!=="bac"||G.etape.type!=="repondre"||monAct(G))return;
+    var r=bacRestant(G),el=$("chrono");
+    if(el){el.textContent=r+" s";el.classList.toggle("urgent",r<=10)}
+    if(r<=0)envoyerBac();
+  }
+  setInterval(majChrono,250);
+
+  // ----- révélation -----
+  function vueRevele(G){
+    var e=G.etape,H=G.historique[e.h],h=entete(G,false);
+    if(H.jeu==="qui"){
+      var c=H.cible,cn=esc(nomDe(G,c)),devs=Object.keys(H.devines),bons=devs.filter(function(id){return H.devines[id]===c});
+      h+='<div class="question"><small>'+esc(H.question.q)+'</small><b>« '+esc(H.reponses[c])+' »</b></div>'+
+        '<div class="revele"><span class="tag">C\'était</span><span class="grand">'+cn+'</span><span class="statut">'+(devs.length?(bons.length===devs.length?"Tout le monde l'a trouvé !":bons.length?bons.length+" sur "+devs.length+" l'ont trouvé.":"Personne ne l'a trouvé !"):"")+'</span></div>';
+      if(devs.length)h+='<div class="boite"><h3>Vos réponses</h3><div class="lignes">'+devs.map(function(id){var ok=H.devines[id]===c;
+        return '<div class="lg"><b>'+esc(nomDe(G,id))+'</b><span class="'+(ok?"ok":"ko")+'">'+esc(nomDe(G,H.devines[id]))+(ok?" ✓":"")+'</span></div>'}).join("")+'</div></div>';
+      h+='<div class="boite"><h3>Les réponses de tout le monde</h3><div class="lignes">'+G.ordre.filter(function(id){return H.reponses[id]!=null}).map(function(id){
+        return '<div class="lg'+(id===c?" top":"")+'"><b>'+esc(nomDe(G,id))+'</b><span>'+esc(H.reponses[id])+'</span></div>'}).join("")+'</div></div>';
+    }
+    else if(H.jeu==="note"){
+      var c2=H.cible,cn2=esc(nomDe(G,c2)),vrai=H.reponses[c2],dv=Object.keys(H.devines);
+      var tri=dv.slice().sort(function(x,y){return Math.abs(H.devines[x]-vrai)-Math.abs(H.devines[y]-vrai)});
+      var best=tri.length?Math.abs(H.devines[tri[0]]-vrai):null;
+      h+='<div class="question"><small>'+esc(H.question.q)+'</small><span>'+cn2+' a mis</span><b class="grosse">'+vrai+'/20</b></div>';
+      if(tri.length)h+='<div class="boite"><h3>Vos pronostics</h3><div class="lignes">'+tri.map(function(id){var d=Math.abs(H.devines[id]-vrai);
+        return '<div class="lg'+(d===best?" top":"")+'"><b>'+esc(nomDe(G,id))+'</b><span>'+H.devines[id]+'/20 · '+(d===0?"dans le mille !":"à "+d+" point"+(d>1?"s":""))+'</span></div>'}).join("")+'</div></div>';
+      h+='<div class="boite"><h3>Les notes de tout le monde</h3><div class="lignes">'+G.ordre.filter(function(id){return H.reponses[id]!=null}).sort(function(x,y){return H.reponses[y]-H.reponses[x]}).map(function(id){
+        return '<div class="lg'+(id===c2?" top":"")+'"><b>'+esc(nomDe(G,id))+'</b><span>'+H.reponses[id]+'/20</span></div>'}).join("")+'</div></div>';
+    }
+    else if(H.jeu==="jamais"){
+      var oui=G.ordre.filter(function(id){return H.reponses[id]==="oui"}),non=G.ordre.filter(function(id){return H.reponses[id]==="non"}),tot=oui.length+non.length;
+      var dj=Object.keys(H.devines).sort(function(x,y){return Math.abs(H.devines[x]-oui.length)-Math.abs(H.devines[y]-oui.length)});
+      h+='<div class="question"><small>'+esc(H.question.q)+'</small><b class="grosse">'+oui.length+' sur '+tot+'</b><span>l\'ont déjà fait</span></div>';
+      h+='<div class="boite"><h3>Déjà fait</h3><p class="noms">'+(oui.length?esc(etListe(oui.map(function(id){return nomDe(G,id)}))):"Personne !")+'</p>'+
+        '<h3>Jamais</h3><p class="noms">'+(non.length?esc(etListe(non.map(function(id){return nomDe(G,id)}))):"Personne !")+'</p></div>';
+      if(dj.length){var b0=Math.abs(H.devines[dj[0]]-oui.length);
+        h+='<div class="boite"><h3>Vos pronostics</h3><div class="lignes">'+dj.map(function(id){var d=Math.abs(H.devines[id]-oui.length);
+          return '<div class="lg'+(d===b0?" top":"")+'"><b>'+esc(nomDe(G,id))+'</b><span>'+H.devines[id]+(d===0?" · pile !":"")+'</span></div>'}).join("")+'</div></div>'}
+    }
+    else if(H.jeu==="prefere"){
+      var Q=H.question,cp=H.cible,ch=H.reponses[cp],dp=Object.keys(H.devines),okp=dp.filter(function(id){return H.devines[id]===ch});
+      h+='<div class="question"><small>'+esc(nomDe(G,cp))+' préfère</small><b>'+esc(Q[ch])+'</b><span>plutôt que : '+esc(Q[ch==="a"?"b":"a"])+'</span></div>';
+      h+='<div class="revele"><span class="statut">'+(dp.length?(okp.length===dp.length?"Tout le monde l'avait deviné !":okp.length?okp.length+" sur "+dp.length+" l'avaient deviné.":"Personne ne l'avait vu venir !"):"")+'</span></div>';
+      if(dp.length)h+='<div class="boite"><h3>Vos pronostics</h3><div class="lignes">'+dp.map(function(id){var ok=H.devines[id]===ch;
+        return '<div class="lg"><b>'+esc(nomDe(G,id))+'</b><span class="'+(ok?"ok":"ko")+'">'+esc(Q[H.devines[id]])+(ok?" ✓":"")+'</span></div>'}).join("")+'</div></div>';
+      h+='<div class="boite"><h3>Le choix de tout le monde</h3>'+["a","b"].map(function(k){var ids=G.ordre.filter(function(id){return H.reponses[id]===k});
+        return '<div class="split"><b>'+esc(Q[k])+'</b><span class="n">'+ids.length+'</span><small>'+(ids.length?esc(etListe(ids.map(function(id){return nomDe(G,id)}))):"Personne")+'</small></div>'}).join("")+'</div>';
+    }
+    else if(H.jeu==="pareil"){
+      var gr={},ordreG=[];
+      G.ordre.forEach(function(id){var v=H.reponses[id];if(v==null)return;var k=normal(v)||v;if(!gr[k]){gr[k]={mot:v,ids:[]};ordreG.push(k)}gr[k].ids.push(id)});
+      ordreG.sort(function(x,y){return gr[y].ids.length-gr[x].ids.length});
+      var max=ordreG.length?gr[ordreG[0]].ids.length:0;
+      h+='<div class="question"><small>Le thème</small><b>'+esc(H.question.q)+'</b></div>';
+      h+='<div class="revele"><span class="statut">'+(max>1?"Le plus gros groupe : "+max+" personnes sur la même longueur d'onde !":"Personne n'a pensé pareil… ")+'</span></div>';
+      h+='<div class="groupes">'+ordreG.map(function(k){var g=gr[k];
+        return '<div class="groupe'+(g.ids.length===max&&max>1?" top":"")+'"><b>'+esc(g.mot)+'</b><span class="n">'+g.ids.length+'</span><small>'+esc(etListe(g.ids.map(function(id){return nomDe(G,id)})))+'</small></div>'}).join("")+'</div>';
+    }
+    else if(H.jeu==="bac"){
+      h+='<div class="question bac-q"><small>La lettre</small><b class="grosse">'+esc(H.lettre)+'</b></div>';
+      var L=normal(H.lettre);
+      h+=H.cats.map(function(cat,i){
+        var lignes=G.ordre.filter(function(id){return H.reponses[id]}).map(function(id){var m=H.reponses[id][i]||"",ok=m&&normal(m).charAt(0)===L;
+          return '<div class="lg"><b>'+esc(nomDe(G,id))+'</b><span class="'+(m?(ok?"":"ko"):"ko")+'">'+(m?esc(m)+(ok?"":" (pas un "+esc(H.lettre)+")"):"—")+'</span></div>'}).join("");
+        return '<div class="boite"><h3>'+esc(cat)+'</h3><div class="lignes">'+lignes+'</div></div>'}).join("");
+    }
+    else if(H.jeu==="combien"){
+      h+='<div class="revele"><span class="tag">Les réponses</span><span class="statut">Alors, chacun méritait sa note ?</span></div>';
+      h+=H.ordre.map(function(id){var r=H.res[id];if(!r)return "";
+        if(r.absent)return '<div class="boite cm"><h3>'+esc(nomDe(G,id))+'</h3><p class="info">N\'a pas joué ce tour-ci.</p></div>';
+        return '<div class="boite cm"><div class="cm-t"><h3>'+esc(nomDe(G,id))+'</h3><span class="cm-n">'+r.note+'/10 en '+esc(r.theme)+'</span></div>'+
+          '<p class="cm-q">'+esc(r.q)+'</p><div class="lignes"><div class="lg"><b>Sa réponse</b><span>'+(r.rep?esc(r.rep):"—")+'</span></div><div class="lg top"><b>La bonne réponse</b><span>'+esc(r.bonne)+'</span></div></div></div>'}).join("");
+    }
+    var a=monAct(G),der=G.tour>=G.nbTours;
+    if(a)h+=attendreHTML(G,"Prêt ✓");
+    else h+='<button type="button" class="cta" data-a="pret">'+(der?"Voir la fin":"Tour suivant")+'</button>';
+    return h;
+  }
+
+  function resumeTour(G,H){
+    if(H.jeu==="qui")return H.cible?"« "+esc(H.reponses[H.cible])+" » : c'était "+esc(nomDe(G,H.cible))+".":esc(H.question.q)+" : pas assez de réponses.";
+    if(H.jeu==="note")return H.cible?esc(nomDe(G,H.cible))+" a mis "+H.reponses[H.cible]+"/20 à : "+esc(H.question.q)+".":esc(H.question.q)+" : pas assez de réponses.";
+    if(H.jeu==="jamais"){var o=Object.keys(H.reponses).filter(function(id){return H.reponses[id]==="oui"});return esc(H.question.q)+" Déjà fait : "+(o.length?esc(etListe(o.map(function(id){return nomDe(G,id)}))):"personne")+"."}
+    if(H.jeu==="pareil"){var gr={},best=null;Object.keys(H.reponses).forEach(function(id){var k=normal(H.reponses[id]);gr[k]=gr[k]||{m:H.reponses[id],n:0};gr[k].n++;if(!best||gr[k].n>best.n)best=gr[k]});
+      return esc(H.question.q)+" : "+(best&&best.n>1?"« "+esc(best.m)+" » pour "+best.n+" d'entre vous.":"personne n'a pensé pareil.")}
+    if(H.jeu==="prefere")return H.cible?esc(nomDe(G,H.cible))+" préfère « "+esc(H.question[H.reponses[H.cible]])+" » plutôt que « "+esc(H.question[H.reponses[H.cible]==="a"?"b":"a"])+" ».":"Tu préfères : pas assez de réponses.";
+    if(H.jeu==="bac")return "Petit bac à la lettre "+esc(H.lettre)+".";
+    if(H.jeu==="combien")return "Tu te mets combien : "+H.ordre.filter(function(id){return H.res[id]&&!H.res[id].absent}).map(function(id){return esc(nomDe(G,id))+" "+H.res[id].note+"/10"}).join(", ")+".";
+    return "";
+  }
+  function vueFin(G){
+    var h='<div class="entete"><span class="tag">'+G.nbTours+' tours joués</span><h2 style="color:var(--or)">C\'est fini !</h2><p class="regle">Merci d\'avoir joué. Voici ce qu\'on a appris ce soir.</p></div>';
+    h+='<div class="boite"><h3>Le récap</h3><div class="recap">'+G.historique.map(function(H){return '<div><i>T'+H.tour+'</i><span>'+resumeTour(G,H)+'</span></div>'}).join("")+'</div></div>';
+    h+='<button type="button" class="cta" data-a="rejouer" style="background:var(--accent)">Rejouer avec les mêmes joueurs</button><button type="button" class="ghost" data-a="quitter">Quitter</button>';
+    return h;
+  }
+
+  function rendreVoile(){
+    var v=$("voile");
+    if(MP.U.menu&&MP.on){v.hidden=false;v.innerHTML='<div class="boite"><h3>Partie '+esc(MP.code||"")+'</h3><p class="info">Ce code permet de revenir dans la partie si tu fermes la page.</p><button type="button" class="ghost" data-a="quitter">Quitter la partie</button><button type="button" class="cta" data-a="fermer-voile" style="background:var(--accent)">Retour au jeu</button></div>';return}
+    v.hidden=true;v.innerHTML="";
+  }
+
+  // ================= Actions =================
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-a]");if(!b||b.disabled)return;
+    var act=b.getAttribute("data-a"),id=b.getAttribute("data-id"),G=MP.doc&&MP.doc.G,U=MP.U;
+    if(act==="s-j"||act==="s-t"){var v=+b.getAttribute("data-v");if(act==="s-j")REG.j=v;else REG.t=v;try{localStorage.setItem("qdn-reg",JSON.stringify(REG))}catch(x){}
+      [].forEach.call(b.parentNode.children,function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});return}
+    if(act==="creer")return creer();
+    if(act==="rejoindre")return rejoindre();
+    if(act==="quitter"){MP.U.menu=false;return quitter()}
+    if(act==="fermer-voile"){MP.U.menu=false;rendreVoile();return}
+    if(act==="quitter-salle"){return quitter()}
+    if(act==="lancer")return lancer();
+    if(!G)return;
+    if(act==="note-rep"||act==="note-dev"||act==="jamais-dev"||act==="cm-note"){U.sel=+b.getAttribute("data-v");rendre();return}
+    if(act==="valider-note"&&U.sel){agir({rep:U.sel});return}
+    if(act==="jamais-rep"||act==="pref-rep"){agir({rep:b.getAttribute("data-v")});return}
+    if(act==="pref-dev"){U.sel=b.getAttribute("data-v");rendre();return}
+    if(act==="valider-cm-note"&&U.sel){agir({note:U.sel});return}
+    if(act==="valider-rep"){envoyerRep();return}
+    if(act==="bac-fini"){envoyerBac();return}
+    if(act==="pick"){U.sel=U.sel===id?null:id;rendre();return}
+    if(act==="valider-dev"&&U.sel!=null){agir({dev:U.sel});return}
+    if(act==="pret"){agir({pret:true});return}
+    if(act==="forcer"){if(!U.forcer){U.forcer=true;rendre();return}socket.emit("forcer",{cle:G.etape.cle});return}
+    if(act==="rejouer"){b.disabled=true;socket.emit("rejouer");return}
+  });
+  $("b-menu").onclick=function(){MP.U.menu=true;rendreVoile()};
+
+  // ================= Démarrage =================
+  rendre();
+  var sauve=null;try{sauve=localStorage.getItem("qdn-partie")}catch(e){}
+  if(sauve){entrer(sauve);if(socket.connected)reprendre(sauve)}
+})();
+</script>
+</body>
+</html>
