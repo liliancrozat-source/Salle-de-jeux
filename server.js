@@ -9,6 +9,7 @@ const { Server } = require("socket.io");
 
 const JEUX = {
   "qui-de-nous": require("./jeux/qui-de-nous"),
+  "loup-garou": require("./jeux/loup-garou"),
 };
 
 const app = express();
