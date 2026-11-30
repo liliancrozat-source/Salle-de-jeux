@@ -3,68 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0820">
 <title>Salle de jeux</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600&display=swap">
 <style>
-/* Accueil : une étagère de jeux, chaque carte porte la couleur de son jeu */
+/* Salle d'arcade : chaque jeu est une borne qui brille de la couleur de son jeu */
 :root{
-  --fond:#15121c;--fond-2:#1f1a29;--ligne:#352d45;--encre:#f6efe6;--encre-2:#b3a9c2;--or:#ffd36e;
-  --display:"Bricolage Grotesque","Arial Rounded MT Bold",system-ui,sans-serif;
-  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --nuit:#0b0820;--borne:#120d33;--encre:#ece9ff;--encre-2:#b8b3e6;--rose:#ff2bd6;--cyan:#00e5ff;--jaune:#ffe600;
+  --pixel:"Press Start 2P","Courier New",monospace;
+  --body:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fond);color:var(--encre);font-family:var(--body);font-size:16px;line-height:1.5}
-.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(40px + env(safe-area-inset-top,0px)) calc(56px + env(safe-area-inset-bottom,0px))}
-header{display:flex;flex-direction:column;gap:12px;margin-bottom:34px}
-.tag{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--or)}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,11vw,84px);line-height:.95;margin:0;letter-spacing:-.02em;text-wrap:balance}
-header p{color:var(--encre-2);max-width:52ch;margin:0}
-.jeux{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.jeu{position:relative;display:flex;flex-direction:column;gap:10px;min-height:250px;padding:20px;border-radius:22px;background:var(--fond-2);border:1px solid var(--ligne);color:inherit;text-decoration:none;overflow:hidden;transition:transform .15s ease,border-color .15s ease}
-.jeu::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--c)}
-a.jeu:hover{transform:translateY(-3px);border-color:var(--c)}
-a.jeu:focus-visible{outline:3px solid var(--c);outline-offset:3px}
-.jeu .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--c);color:#15121c}
-.jeu .ico svg{width:28px;height:28px}
-.jeu h2{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.05;margin:4px 0 0}
-.jeu p{margin:0;color:var(--encre-2);font-size:15px;flex:1}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.meta span{font-family:var(--mono);font-size:11.5px;border:1px solid var(--ligne);border-radius:999px;padding:3px 10px;color:var(--encre-2)}
-.go{font-weight:700;color:var(--c)}
-.bientot{opacity:.6}
-.bientot .go{color:var(--encre-2)}
-footer{margin-top:40px;color:var(--encre-2);font-size:14px}
-@media (prefers-reduced-motion:reduce){.jeu{transition:none}}
+body{margin:0;min-height:100vh;background:var(--nuit);color:var(--encre);font-family:var(--body);font-size:16px;line-height:1.5;
+  background-image:radial-gradient(circle at 12% 8%,#ff2bd633,transparent 42%),radial-gradient(circle at 92% 32%,#00e5ff26,transparent 42%);background-attachment:fixed}
+/* lignes de balayage façon écran cathodique */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 0 calc(100% - 1px),#ffffff07 0);background-size:100% 4px;z-index:5}
+.w{max-width:1100px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:calc(36px + env(safe-area-inset-top,0px)) calc(56px + env(safe-area-inset-bottom,0px))}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--pixel);font-size:10px;letter-spacing:.04em}
+.haut span:first-child{color:var(--cyan)}
+.haut span:last-child{color:var(--jaune)}
+h1{font-family:var(--pixel);font-weight:400;font-size:clamp(34px,7.4vw,72px);line-height:1.22;margin:52px 0 20px;color:#fff;
+  text-shadow:0 0 10px var(--rose),0 0 30px var(--rose),4px 4px 0 var(--cyan)}
+.sous{font-size:clamp(16px,2.2vw,19px);color:var(--encre-2);max-width:50ch;margin:0}
+.coin{display:inline-block;margin-top:24px;font-family:var(--pixel);font-size:11px;color:var(--jaune);animation:clignote 1.1s steps(2) infinite}
+@keyframes clignote{50%{opacity:0}}
+.bornes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;margin-top:52px}
+.borne{position:relative;display:flex;flex-direction:column;padding:24px;background:var(--borne);color:inherit;text-decoration:none;
+  border:3px solid var(--k);border-radius:4px;box-shadow:0 0 0 3px var(--nuit),0 0 22px color-mix(in srgb,var(--k) 70%,transparent);transition:transform .15s ease,box-shadow .15s ease}
+a.borne:hover{transform:translateY(-4px);box-shadow:0 0 0 3px var(--nuit),0 0 38px var(--k)}
+a.borne:focus-visible{outline:3px solid var(--jaune);outline-offset:6px}
+.ico{width:48px;height:48px;background:var(--k);display:grid;place-items:center;color:var(--nuit);
+  clip-path:polygon(0 20%,20% 20%,20% 0,80% 0,80% 20%,100% 20%,100% 80%,80% 80%,80% 100%,20% 100%,20% 80%,0 80%)}
+.ico svg{width:24px;height:24px}
+.borne h2{font-family:var(--pixel);font-weight:400;font-size:17px;line-height:1.5;margin:18px 0 12px;color:var(--k)}
+.borne p{margin:0 0 18px;color:#cdc9f0;flex:1}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puces span{border:2px solid #ffffff2e;padding:5px 9px;font-size:12.5px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.go{margin-top:20px;text-align:center;font-family:var(--pixel);font-size:12px;padding:15px;background:var(--k);color:var(--nuit)}
+.aide{margin-top:56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.aide div{border-top:2px dashed #ffffff26;padding-top:14px;color:var(--encre-2);font-size:15px}
+.aide b{display:block;font-family:var(--pixel);font-weight:400;font-size:11px;color:var(--jaune);margin-bottom:8px}
+footer{margin-top:40px;color:#8a85b8;font-size:13.5px}
+@media (max-width:640px){
+  .haut{font-size:9px}
+  h1{margin-top:36px}
+  .bornes{margin-top:38px;grid-template-columns:1fr}
+  .aide{grid-template-columns:1fr;margin-top:40px}
+}
+@media (prefers-reduced-motion:reduce){.coin{animation:none}.borne{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <span class="tag">Entre potes · chacun sur son écran</span>
-    <h1>Salle de jeux</h1>
-    <p>Choisis un jeu, crée une partie et donne le code aux autres. Ça marche sur téléphone comme sur ordi, sans compte.</p>
-  </header>
-  <main class="jeux">
-    <a class="jeu" href="/qui-de-nous/" style="--c:#ff8a5c">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-5 4z"/><path d="M9.5 9a2 2 0 1 1 2.5 2c-.6.2-1 .6-1 1.2"/><path d="M11 14.5h.01"/></svg></span>
-      <h2>Qui de nous ?</h2>
+<div class="w">
+  <div class="haut"><span>SALLE DE JEUX</span><span>CREDITS : 99</span></div>
+  <h1>SALLE<br>DE JEUX</h1>
+  <p class="sous">Choisis ta borne, crée une partie et balance le code à tes potes. Sur téléphone comme sur ordi, sans compte.</p>
+  <span class="coin" aria-hidden="true">▶ INSERT COIN</span>
+
+  <main class="bornes">
+    <a class="borne" href="/qui-de-nous/" style="--k:#ff8a5c">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9l-5 4z"/><path d="M9.5 9a2 2 0 1 1 2.5 2c-.6.2-1 .6-1 1.2"/><path d="M11 14.5h.01"/></svg></span>
+      <h2>QUI DE NOUS ?</h2>
       <p>Sept petits jeux pour se découvrir : on répond en secret, on devine, on découvre. Pas de score, juste des révélations.</p>
-      <div class="meta"><span>3 à 10 joueurs</span><span>2 à 10 tours</span></div>
-      <span class="go">Jouer →</span>
+      <div class="puces"><span>3 à 10 joueurs</span><span>7 mini-jeux</span></div>
+      <span class="go">JOUER ▶</span>
     </a>
-    <a class="jeu" href="/loup-garou/" style="--c:#8fb8ff">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
-      <h2>Loup-Garou</h2>
-      <p>Le village dort, les loups rôdent. Le jeu fait le narrateur : chacun découvre son rôle en secret et reçoit sa mission la nuit.</p>
-      <div class="meta"><span>3 à 10 joueurs</span><span>rôles adaptés au nombre</span></div>
-      <span class="go">Jouer →</span>
+    <a class="borne" href="/loup-garou/" style="--k:#7fb7ff">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+      <h2>LOUP-GAROU</h2>
+      <p>Le jeu fait le narrateur. Chacun découvre son rôle en secret et reçoit sa mission quand la nuit tombe sur le village.</p>
+      <div class="puces"><span>3 à 10 joueurs</span><span>Rôles secrets</span></div>
+      <span class="go">JOUER ▶</span>
     </a>
   </main>
-  <footer>Une partie abandonnée disparaît au bout de quelques heures.</footer>
+
+  <section class="aide" aria-label="Comment jouer">
+    <div><b>1. CHOISIS</b>Un joueur choisit une borne et crée la partie.</div>
+    <div><b>2. PARTAGE</b>Il donne le code à 4 caractères aux autres.</div>
+    <div><b>3. JOUEZ</b>Chacun suit la partie sur son écran, le jeu fait le reste.</div>
+  </section>
+  <footer>Une partie abandonnée disparaît au bout de quelques heures. Si le site met une minute à s'ouvrir, c'est le serveur qui se réveille.</footer>
 </div>
 </body>
 </html>
