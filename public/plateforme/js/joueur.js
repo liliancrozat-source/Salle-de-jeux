@@ -1,0 +1,200 @@
+// Physique du joueur local : déplacement, saut, double saut, sprint, collisions.
+// Les formules sont celles validées en test ; seules les collisions entre joueurs changent (voir separer).
+import { R, LARG, HAUT } from "./config.js";
+import { monde, candidats, appeler, zonesMonde } from "./monde.js";
+
+const EPS = 1e-5;
+const CONTACT = 0.62; // distance mini entre deux joueurs côte à côte
+
+// La boîte du joueur en p chevauche-t-elle la boîte b ?
+function chevauche(p, b) {
+  return p.x + LARG > b.x && p.x - LARG < b.x + b.w && p.z + LARG > b.z && p.z - LARG < b.z + b.d &&
+    p.y + HAUT > b.y + EPS && p.y < b.y + b.h - EPS;
+}
+
+export class Joueur {
+  constructor() {
+    this.p = new THREE.Vector3();
+    this.v = new THREE.Vector3();
+    this.angle = Math.PI;
+    this.sol = true; this.support = null;
+    this.coyote = 0; this.tampon = 0;
+    this.doubleDispo = true; this.propulse = false;
+    this.sprint = false; this.dernierAvance = -10;
+    this.ecrase = 0;       // écrasement visuel à l'atterrissage (négatif = étiré au saut)
+    this.surDoubleSaut = null;
+    this.surChute = null;
+  }
+
+  placer(x, y, z, angle) {
+    this.p.set(x, y, z); this.v.set(0, 0, 0);
+    this.sol = true; this.support = null; this.doubleDispo = true; this.sprint = false; this.propulse = false;
+    if (angle != null) this.angle = angle;
+  }
+
+  // ---------- Actions déclenchées par le clavier ----------
+  appuiSaut() {
+    if (!this.sol && this.coyote <= 0 && this.doubleDispo && R.doubleSaut > 0) this.doubleSaut();
+    else this.tampon = R.tampon || 0.001;
+  }
+  appuiAvancer() {
+    const t = performance.now() / 1000;
+    if (t - this.dernierAvance < R.doubleAppui) this.sprint = true;
+    this.dernierAvance = t;
+  }
+  lacherAvancer() { this.sprint = false; }
+
+  sauter() { this.v.y = Math.sqrt(2 * R.gravite * R.saut); this.sol = false; this.coyote = 0; this.tampon = 0; this.ecrase = -0.6; }
+  doubleSaut() {
+    this.v.y = Math.sqrt(2 * R.gravite * R.doubleSaut); this.doubleDispo = false; this.tampon = 0; this.ecrase = -0.7;
+    if (this.surDoubleSaut) this.surDoubleSaut(this);
+  }
+  // Envoie le joueur en l'air jusqu'à la hauteur « force » (trampoline, ressort...).
+  propulser(force) { this.v.y = Math.sqrt(2 * R.gravite * force); this.propulse = true; this.doubleDispo = true; this.ecrase = 0.9; this.sol = false; }
+  atterrir() { this.doubleDispo = true; this.ecrase = Math.min(1, Math.abs(this.v.y) / 22 + 0.25); }
+
+  // ---------- Un pas de physique ----------
+  // dirs : directions demandées (entrees.js), tient : touche de saut enfoncée, yaw : angle de la caméra,
+  // autres : boîtes des autres joueurs (autres.js)
+  etape(dt, dirs, tient, yaw, autres) {
+    const p = this.p, v = this.v;
+
+    // 1. on suit ce qui nous porte (plateforme mobile, tête d'un autre joueur)
+    if (this.sol && this.support && this.support.porteur) { p.x += this.support.dx; p.y += this.support.dy; p.z += this.support.dz; }
+    if (this.sol && this.support) appeler(this.support, "porte", this);
+
+    // 2. ce qui monte sous nos pieds nous soulève (au lieu de nous pousser sur le côté)
+    this.soulever(monde.porteurs);
+    this.soulever(autres);
+
+    // 3. déplacement voulu, relatif à la caméra
+    const f = dirs.f, l = dirs.l;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    let mx = fx * f + rx * l, mz = fz * f + rz * l;
+    const ctrl = this.sol ? 1 : R.airControle;
+    let hx = v.x, hz = v.z;
+    const lm = Math.hypot(mx, mz);
+    if (lm > 0) {
+      const amp = Math.min(1, lm); mx /= lm; mz /= lm;
+      if (!f || f < 0) this.sprint = false;
+      const vmax = R.vitesse * (this.sprint ? R.sprint : 1);
+      let ex = mx * vmax * amp - hx, ez = mz * vmax * amp - hz;
+      const le = Math.hypot(ex, ez), pas = R.accel * ctrl * dt;
+      if (le > pas) { ex *= pas / le; ez *= pas / le; }
+      hx += ex; hz += ez;
+      const vise = Math.atan2(mx, mz), da = ((vise - this.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      this.angle += da * Math.min(1, R.rotation * dt);
+    } else {
+      const fr = R.frein * ctrl * dt, lo = Math.hypot(hx, hz);
+      if (lo <= fr) { hx = 0; hz = 0; } else { hx *= (lo - fr) / lo; hz *= (lo - fr) / lo; }
+    }
+    v.x = hx; v.z = hz;
+
+    // 4. saut : tolérance au bord (coyote) et saut anticipé (tampon)
+    if (this.sol) this.coyote = R.coyote; else this.coyote = Math.max(0, this.coyote - dt);
+    this.tampon = Math.max(0, this.tampon - dt);
+    if (this.tampon > 0 && (this.sol || this.coyote > 0)) this.sauter();
+
+    // 5. gravité : chute plus rapide que la montée, saut court si on lâche la touche
+    if (v.y <= 0) this.propulse = false;
+    let g = R.gravite;
+    if (v.y < 0) g *= R.chute; else if (v.y > 0 && !tient && !this.propulse) g *= 2.2;
+    v.y -= g * dt; if (v.y < -R.chuteMax) v.y = -R.chuteMax;
+
+    // 6. les autres joueurs : on ne leur rentre pas dedans, on s'écarte en douceur
+    const pousse = this.separer(autres, dt);
+
+    // 7. déplacement axe par axe avec collisions
+    const solides = candidats(p.x - LARG - 1, p.x + LARG + 1, p.z - LARG - 1, p.z + LARG + 1);
+    let dep = v.x * dt + pousse.x; p.x += dep; this.resoudreX(solides, dep);
+    dep = v.z * dt + pousse.z; p.z += dep; this.resoudreZ(solides, dep);
+    const yAvant = p.y;
+    this.sol = false; this.support = null;
+    p.y += v.y * dt;
+    this.resoudreY(solides, autres, yAvant);
+
+    // 8. zones (checkpoints, arrivée...) et chute dans le vide
+    zonesMonde(this);
+    if (p.y < monde.vide && this.surChute) this.surChute(this);
+    this.ecrase *= Math.pow(0.0005, dt);
+  }
+
+  soulever(boites) {
+    const p = this.p;
+    for (let i = 0; i < boites.length; i++) {
+      const b = boites[i];
+      if (!b.solide || !chevauche(p, b) || p.y < b.y + b.h - 0.7) continue;
+      p.y = b.y + b.h; if (this.v.y < 0) this.v.y = 0;
+      if (!this.sol) this.atterrir();
+      this.sol = true; this.support = b;
+    }
+  }
+
+  // Séparation douce : la vitesse qui nous rapproche d'un autre joueur est annulée (on glisse le long de lui)
+  // et si on se chevauche quand même (décalage réseau), on s'écarte petit à petit au lieu d'être téléporté.
+  separer(autres, dt) {
+    const p = this.p, v = this.v, out = Joueur._pousse;
+    out.x = 0; out.z = 0;
+    const k = 1 - Math.pow(0.0005, dt);
+    for (let i = 0; i < autres.length; i++) {
+      const o = autres[i];
+      if (!(p.y < o.y + HAUT - 0.3 && p.y + HAUT > o.y + 0.3)) continue; // l'un est sur la tête de l'autre
+      let dx = p.x - o.cx, dz = p.z - o.cz, d = Math.hypot(dx, dz);
+      if (d >= CONTACT) continue;
+      if (d < 1e-3) { dx = o.ordre; dz = 0; d = 1; }
+      const nx = dx / d, nz = dz / d;
+      const vn = v.x * nx + v.z * nz;
+      if (vn < 0) { v.x -= vn * nx; v.z -= vn * nz; }
+      const pen = (CONTACT - Math.min(d, CONTACT)) * k;
+      out.x += nx * pen; out.z += nz * pen;
+    }
+    return out;
+  }
+
+  resoudreX(solides, dep) {
+    const p = this.p;
+    for (let i = 0; i < solides.length; i++) {
+      const b = solides[i];
+      if (!b.solide || !chevauche(p, b)) continue;
+      const droite = dep > 0 || (dep === 0 && p.x < b.x + b.w / 2);
+      p.x = droite ? b.x - LARG - 1e-4 : b.x + b.w + LARG + 1e-4;
+      this.v.x = 0;
+    }
+  }
+  resoudreZ(solides, dep) {
+    const p = this.p;
+    for (let i = 0; i < solides.length; i++) {
+      const b = solides[i];
+      if (!b.solide || !chevauche(p, b)) continue;
+      const avant = dep > 0 || (dep === 0 && p.z < b.z + b.d / 2);
+      p.z = avant ? b.z - LARG - 1e-4 : b.z + b.d + LARG + 1e-4;
+      this.v.z = 0;
+    }
+  }
+  resoudreY(solides, autres, yAvant) {
+    const p = this.p, v = this.v;
+    for (let i = 0; i < solides.length; i++) {
+      const b = solides[i];
+      if (!b.solide || !chevauche(p, b)) continue;
+      if (v.y <= 0) {
+        p.y = b.y + b.h;
+        if (appeler(b, "pose", this)) continue; // l'élément a pris la main (trampoline...)
+        if (!this.sol) this.atterrir();
+        this.sol = true; this.support = b;
+      } else p.y = b.y - HAUT - 1e-4;
+      v.y = 0;
+    }
+    // Les autres joueurs ne sont solides que par le dessus : on peut se poser sur leur tête,
+    // mais on ne se cogne jamais à eux par le côté ou par en dessous.
+    if (v.y > 0) return;
+    for (let i = 0; i < autres.length; i++) {
+      const b = autres[i], haut = b.y + b.h;
+      if (yAvant < haut - 0.05 || p.y >= haut) continue;
+      if (!(p.x + LARG > b.x && p.x - LARG < b.x + b.w && p.z + LARG > b.z && p.z - LARG < b.z + b.d)) continue;
+      p.y = haut; v.y = 0;
+      if (!this.sol) this.atterrir();
+      this.sol = true; this.support = b;
+    }
+  }
+}
+Joueur._pousse = { x: 0, z: 0 };

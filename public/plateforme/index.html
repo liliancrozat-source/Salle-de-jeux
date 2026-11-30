@@ -3,14 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plateforme : test de coop</title>
+<title>Plateforme</title>
 <style>
 :root{--fond:#14161f;--panneau:#1d2030;--ligne:#33384f;--encre:#eef0f7;--encre-2:#a4aac2;--accent:#ffb547;color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--fond);color:var(--encre);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 #jeu{position:absolute;inset:0;display:block;width:100%;height:100%}
+.carte{background:color-mix(in srgb,var(--panneau) 90%,transparent);border:1px solid var(--ligne);border-radius:12px}
+
+#hud{position:absolute;left:12px;top:12px;padding:10px 14px;font-size:13px;min-width:230px}
+#hud b{font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-weight:500}
+#hud .nom-niv{font-weight:700;margin-bottom:4px}
+#hud .t{color:var(--encre-2);font-size:12px;margin-top:6px}
+
 #panneau{position:absolute;top:12px;right:12px;width:300px;max-height:calc(100% - 24px);overflow:auto;background:color-mix(in srgb,var(--panneau) 94%,transparent);border:1px solid var(--ligne);border-radius:14px;padding:14px 16px 16px}
-#panneau[hidden]{display:none}
 #panneau h2{font-size:15px;margin:0 0 4px}
 #panneau .aide{color:var(--encre-2);font-size:12.5px;margin:0 0 12px}
 .r{margin-bottom:11px}
@@ -22,75 +29,107 @@ html,body{margin:0;height:100%;background:var(--fond);color:var(--encre);font:14
 .btns button{flex:1;border:1px solid var(--ligne);background:#262a3d;color:var(--encre);border-radius:9px;padding:8px 10px;font:600 13px system-ui,sans-serif;cursor:pointer}
 .btns button.p{background:var(--accent);border-color:var(--accent);color:#1a1300}
 #export{width:100%;margin-top:10px;height:96px;background:#11131b;color:var(--encre);border:1px solid var(--ligne);border-radius:9px;font:12px ui-monospace,Menlo,monospace;padding:8px;resize:none}
-#hud{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--panneau) 90%,transparent);border:1px solid var(--ligne);border-radius:12px;padding:10px 14px;font-size:13px;min-width:230px}
-#hud b{font-family:ui-monospace,Menlo,monospace;color:var(--accent);font-weight:500}
-#hud .t{color:var(--encre-2);font-size:12px;margin-top:6px}
-.mode{display:flex;gap:6px;margin-bottom:6px}.mode button{flex:1;border:1px solid var(--ligne);background:#262a3d;color:var(--encre);border-radius:9px;padding:8px;font:600 13px system-ui,sans-serif;cursor:pointer}.mode button.on{background:var(--accent);border-color:var(--accent);color:#1a1300}.mode-aide{color:var(--encre-2);font-size:12px;margin:0 0 12px}
+
 #clic{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);background:rgba(20,22,32,.82);border:1px solid var(--ligne);border-radius:14px;padding:16px 22px;text-align:center;pointer-events:none;font-size:15px}
 #clic b{display:block;font-size:18px;margin-bottom:4px;color:var(--accent)}
-#clic[hidden]{display:none}
-#annonce{position:absolute;left:50%;top:16%;transform:translateX(-50%);font:800 30px system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #0006,0 0 18px #5fdc6e}
-#annonce[hidden],#fin[hidden]{display:none}
+#annonce{position:absolute;left:50%;top:16%;transform:translateX(-50%);font:800 30px system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #0006,0 0 18px #5fdc6e;pointer-events:none;white-space:nowrap}
 #fin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,14,22,.55)}
 #fin .boite{background:var(--panneau);border:1px solid var(--ligne);border-radius:18px;padding:26px 34px;text-align:center;min-width:300px}
 #fin h2{margin:0 0 12px;font-size:28px;color:var(--accent)}
 #fin .gros{font:700 44px ui-monospace,Menlo,monospace;margin:4px 0}
 #fin p{margin:6px 0;color:var(--encre-2)}
-#fin kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:2px 8px;color:var(--encre)}
-#salon{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,14,22,.62);z-index:20}
-#salon[hidden]{display:none}
-#salon .boite{background:var(--panneau);border:1px solid var(--ligne);border-radius:18px;padding:24px 26px;width:min(420px,calc(100% - 32px))}
-#salon h2{margin:0 0 4px;font-size:24px}
-#salon p{margin:0 0 14px;color:var(--encre-2)}
-#salon label{display:block;font-weight:600;margin:10px 0 4px}
-#salon input{width:100%;background:#11131b;border:1px solid var(--ligne);border-radius:10px;padding:10px 12px;color:var(--encre);font:600 16px system-ui,sans-serif}
-#salon .code-in{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:ui-monospace,Menlo,monospace}
-#salon .ligne{display:flex;gap:8px;margin-top:10px}
-#salon button{border:1px solid var(--ligne);background:#262a3d;color:var(--encre);border-radius:10px;padding:11px 14px;font:700 15px system-ui,sans-serif;cursor:pointer}
-#salon button.p{background:var(--accent);border-color:var(--accent);color:#1a1300;width:100%;margin-top:12px}
-#salon .sep{text-align:center;color:var(--encre-2);font-size:13px;margin:14px 0 4px}
-#salon .solo{width:100%;margin-top:14px;background:transparent}
-#s-err{color:#ff8f8f;min-height:1.3em;margin-top:8px;font-weight:600}
-#joueurs{position:absolute;right:12px;bottom:12px;background:color-mix(in srgb,var(--panneau) 90%,transparent);border:1px solid var(--ligne);border-radius:12px;padding:10px 14px;font-size:13px;min-width:170px}
+kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1px 7px;color:var(--encre);font:600 12px ui-monospace,Menlo,monospace}
+
+#menu{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,14,22,.62);z-index:20;overflow:auto;padding:16px}
+#menu .boite{background:var(--panneau);border:1px solid var(--ligne);border-radius:18px;padding:22px 24px;width:min(520px,100%)}
+#menu h2{margin:0 0 2px;font-size:24px}
+#menu h3{margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--encre-2)}
+#menu .sous{margin:0;color:var(--encre-2)}
+#menu label{display:block;font-weight:600;margin:14px 0 4px}
+#menu input{width:100%;background:#11131b;border:1px solid var(--ligne);border-radius:10px;padding:10px 12px;color:var(--encre);font:600 16px system-ui,sans-serif}
+#menu .code-in{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:ui-monospace,Menlo,monospace}
+#menu button{border:1px solid var(--ligne);background:#262a3d;color:var(--encre);border-radius:10px;padding:11px 14px;font:700 15px system-ui,sans-serif;cursor:pointer}
+#menu button:disabled{cursor:default}
+#menu button.p{background:var(--accent);border-color:var(--accent);color:#1a1300}
+#menu .plein{width:100%;margin-top:10px}
+#menu .ligne{display:flex;gap:8px;margin-top:10px}
+#menu .ligne input{flex:1;min-width:0}
+#menu .sep{text-align:center;color:var(--encre-2);font-size:13px;margin:14px 0 0}
+#menu .discret{background:transparent}
+#m-niveaux{display:grid;gap:8px}
+#m-niveaux .niv{text-align:left;display:block;width:100%;padding:10px 12px;font-weight:400}
+#m-niveaux .niv b{display:block;font-size:15px}
+#m-niveaux .niv span{color:var(--encre-2);font-size:13px}
+#m-niveaux .niv.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#m-niveaux .niv:disabled:not(.on){opacity:.45}
+#m-niv-aide{color:var(--encre-2);font-size:13px;margin:6px 0 0}
+#m-partie{margin:0 0 6px}
+#m-partie b{color:var(--accent);font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}
+#m-err{color:#ff8f8f;min-height:1.3em;margin-top:8px;font-weight:600}
+
+#joueurs{position:absolute;right:12px;bottom:12px;padding:10px 14px;font-size:13px;min-width:170px}
 #joueurs:empty{display:none}
 #joueurs .code{color:var(--encre-2);margin-bottom:6px}
 #joueurs .code b{color:var(--accent);font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}
 #joueurs i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
-.retour{position:absolute;left:12px;bottom:12px;color:var(--encre-2);text-decoration:none;font-weight:600;font-size:13px;background:color-mix(in srgb,var(--panneau) 90%,transparent);border:1px solid var(--ligne);border-radius:10px;padding:6px 10px}
+#joueurs .hote{color:var(--encre-2);font-size:11.5px}
+.retour{position:absolute;left:12px;bottom:12px;color:var(--encre-2);text-decoration:none;font-weight:600;font-size:13px;padding:6px 10px}
 </style>
 </head>
 <body>
 <canvas id="jeu"></canvas>
-<div id="hud">
-  <div>Temps : <b id="h-t">0:00.00</b> <b id="h-v"></b></div>
-  <div>Chutes : <b id="h-c">0</b> · Checkpoint : <b id="h-cp">0 / 3</b></div>
-  <div>Meilleur temps : <b id="h-r">–</b></div>
-  <div class="t">ZQSD : bouger · Z Z : sprint · Espace : sauter, encore en l'air : double saut<br>Souris : caméra · R : recommencer le niveau · Tab : réglages · Échap : libérer la souris</div>
+
+<div id="hud" class="carte">
+  <div class="nom-niv" id="h-niveau"></div>
+  <div id="h-chrono">Temps : <b id="h-t">0:00.00</b> <b id="h-v"></b></div>
+  <div>Chutes : <b id="h-c">0</b><span id="h-cp-l"> · Checkpoint : <b id="h-cp">0 / 0</b></span></div>
+  <div id="h-r-l">Meilleur temps : <b id="h-r">–</b></div>
+  <div class="t">ZQSD : bouger · Z Z : sprint · Espace : sauter, encore en l'air : double saut<br>Souris : caméra · R : recommencer · M : menu · Tab : réglages</div>
 </div>
 <div id="annonce" hidden></div>
-<div id="clic"><b>Test de coop</b>Rejoins l'arche à damier en haut de la tour violette.<br>La caméra suit toute seule, clique et bouge la souris pour la tourner.</div>
-<div id="fin" hidden><div class="boite"><h2>Arrivée !</h2><div class="gros" id="f-t"></div><p><span id="f-c"></span> chute(s)</p><p id="f-r"></p><p>Appuie sur <kbd>R</kbd> pour rejouer</p></div></div>
+<div id="clic" hidden><b>C'est parti</b>La caméra suit toute seule, clique et bouge la souris pour la tourner.</div>
+<div id="fin" hidden><div class="boite"><h2>Arrivée !</h2><div class="gros" id="f-t"></div><p><span id="f-c"></span> chute(s)</p><p id="f-r"></p><p>Appuie sur <kbd>R</kbd> pour rejouer, <kbd>M</kbd> pour le menu</p></div></div>
+
 <aside id="panneau" aria-label="Réglages du personnage" hidden>
   <h2>Réglages</h2>
-  <p class="aide">Ce sont les mêmes réglages que dans le bac à sable. Reclique sur le jeu pour reprendre.</p>
+  <p class="aide">Ils sont gardés sur cet ordinateur. Reclique sur le jeu pour reprendre.</p>
   <div id="curseurs"></div>
   <div class="btns"><button type="button" id="b-defaut">Valeurs de départ</button><button type="button" class="p" id="b-copier">Copier mes réglages</button></div>
   <textarea id="export" readonly aria-label="Réglages à copier"></textarea>
 </aside>
-<div id="salon"><div class="boite">
-  <h2>Test de coop</h2>
-  <p>Retrouvez-vous à 4 maximum dans le niveau d'essai. Chacun voit les autres bouger, et vous pouvez monter sur la tête des autres.</p>
-  <label for="s-nom">Ton prénom</label><input id="s-nom" maxlength="14" autocomplete="off">
-  <button type="button" class="p" id="s-creer">Créer une partie</button>
-  <div class="sep">ou rejoindre avec un code</div>
-  <div class="ligne"><input id="s-code" class="code-in" maxlength="4" autocomplete="off" placeholder="CODE"><button type="button" id="s-rejoindre">Rejoindre</button></div>
-  <div id="s-err" role="status"></div>
-  <button type="button" class="solo" id="s-solo">Jouer seul</button>
+
+<div id="menu" hidden><div class="boite">
+  <h2>Plateforme</h2>
+  <p class="sous">Seul ou jusqu'à 4 en ligne, chacun sur son ordi.</p>
+
+  <h3>Niveau</h3>
+  <div id="m-niveaux"></div>
+  <p id="m-niv-aide"></p>
+
+  <div id="m-hors-ligne">
+    <button type="button" class="p plein" id="m-solo">Jouer seul</button>
+    <h3>En ligne</h3>
+    <label for="m-nom">Ton prénom</label><input id="m-nom" maxlength="14" autocomplete="off">
+    <button type="button" class="plein" id="m-creer">Créer une partie avec ce niveau</button>
+    <div class="sep">ou rejoindre avec un code</div>
+    <div class="ligne"><input id="m-code" class="code-in" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Code de la partie"><button type="button" id="m-rejoindre">Rejoindre</button></div>
+  </div>
+
+  <div id="m-en-ligne" hidden>
+    <h3>En ligne</h3>
+    <p id="m-partie"></p>
+    <button type="button" class="p plein" id="m-lancer">Lancer ce niveau pour tout le monde</button>
+    <button type="button" class="plein discret" id="m-quitter">Quitter la partie</button>
+  </div>
+
+  <div id="m-err" role="status"></div>
+  <button type="button" class="plein discret" id="m-reprendre" hidden>Reprendre</button>
 </div></div>
-<div id="joueurs"></div>
-<a class="retour" href="/">← Salle de jeux</a>
+
+<div id="joueurs" class="carte"></div>
+<a class="retour carte" href="/">← Salle de jeux</a>
 <script src="/socket.io/socket.io.js"></script>
 <script src="three.min.js"></script>
-<script src="jeu.js"></script>
+<script type="module" src="js/principal.js"></script>
 </body>
 </html>
