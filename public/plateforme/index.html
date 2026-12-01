@@ -68,6 +68,10 @@ kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1
 .onglets{display:flex;gap:6px;margin:14px 0 2px;border-bottom:1px solid var(--ligne)}
 #menu .onglets button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--encre-2);font-weight:700}
 #menu .onglets button.on{color:var(--encre);border-bottom-color:var(--accent)}
+#menu .vol{margin-top:14px}
+#menu .vol label{display:flex;justify-content:space-between;margin:0 0 6px}
+#menu .vol output{font-family:ui-monospace,Menlo,monospace;color:var(--accent)}
+#menu .vol input{padding:0;accent-color:var(--accent);border:0;background:none}
 #m-touches{display:grid;gap:8px;margin-top:12px}
 .touche{display:flex;align-items:center;gap:8px}
 .touche span{flex:1;font-weight:600}
@@ -114,6 +118,7 @@ kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1
   <div class="onglets" role="tablist">
     <button type="button" role="tab" class="on" data-onglet="partie">Partie</button>
     <button type="button" role="tab" data-onglet="touches">Touches</button>
+    <button type="button" role="tab" data-onglet="son">Son</button>
     <button type="button" role="tab" data-onglet="reglages">Réglages</button>
   </div>
   <div id="m-onglet-partie">
@@ -144,6 +149,12 @@ kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1
     <p class="sous">Clique sur une touche puis appuie sur celle que tu veux. Échap pour annuler. Les flèches marchent toujours pour se déplacer.</p>
     <div id="m-touches"></div>
     <button type="button" class="plein discret" id="m-touches-defaut">Remettre les touches de départ</button>
+  </div>
+
+  <div id="m-onglet-son" hidden>
+    <div class="vol"><label for="m-vol-musique">Musique <output id="o-vol-musique"></output></label><input type="range" id="m-vol-musique" min="0" max="1" step="0.05"></div>
+    <div class="vol"><label for="m-vol-effets">Bruitages <output id="o-vol-effets"></output></label><input type="range" id="m-vol-effets" min="0" max="1" step="0.05"></div>
+    <p class="sous">Tout à gauche pour couper. Le son démarre au premier clic ou à la première touche.</p>
   </div>
 
   <div id="m-err" role="status"></div>

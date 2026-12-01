@@ -4,7 +4,10 @@ import { boite } from "./bloc.js";
 
 const TREMBLE = 0.55, TOMBE = 2.5;
 
-function declencher(inst, t) { inst.debut = t; }
+function declencher(inst, t, ctx) {
+  inst.debut = t;
+  ctx.signaler("son", { nom: "fragile", x: inst.x + inst.w / 2, y: inst.y + inst.h, z: inst.z + inst.d / 2 });
+}
 
 export default {
   creer(def, ctx) {
@@ -15,11 +18,11 @@ export default {
   },
   porte(inst, J, ctx) {
     if (inst.debut != null) return;
-    declencher(inst, ctx.tempsServeur());
+    declencher(inst, ctx.tempsServeur(), ctx);
     ctx.emettre(inst, { a: "tremble" });
   },
-  reseau(inst, msg) {
-    if (msg.a === "tremble" && inst.debut == null) declencher(inst, msg.t);
+  reseau(inst, msg, ctx) {
+    if (msg.a === "tremble" && inst.debut == null) declencher(inst, msg.t, ctx);
   },
   maj(inst, dt, ctx) {
     const m = inst.mesh, cx = inst.x + inst.w / 2, cy = inst.y + inst.h / 2;

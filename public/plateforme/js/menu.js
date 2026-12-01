@@ -6,6 +6,7 @@ import { texte, lireLocal, ecrireLocal } from "./outils.js";
 import { monde } from "./monde.js";
 import { ACTIONS, RESERVEES, T, attribuer, retirer, touchesParDefaut, nomTouche, surChangement } from "./touches.js";
 import { entrees } from "./entrees.js";
+import { volumes, changerVolume } from "./son.js";
 
 const $ = (id) => document.getElementById(id);
 let actions = null, choix = lireLocal("pf-niveau", NIVEAUX[0].id), enJeu = false;
@@ -65,6 +66,7 @@ function onglet(nom) {
   document.querySelectorAll("#menu .onglets button").forEach((b) => b.classList.toggle("on", b.dataset.onglet === nom));
   $("m-onglet-partie").hidden = nom !== "partie";
   $("m-onglet-touches").hidden = nom !== "touches";
+  $("m-onglet-son").hidden = nom !== "son";
   entrees.capture = null; erreur("");
   if (nom === "touches") dessinerTouches();
 }
@@ -122,5 +124,11 @@ export function initMenu(a) {
   $("m-quitter").onclick = () => { quitterPartie(); actions.quitte(); dessinerNiveaux(); majBoutons(); };
   $("m-reprendre").onclick = fermerMenu;
   document.querySelectorAll("#menu .onglets button").forEach((b) => { b.onclick = () => onglet(b.dataset.onglet); });
+  ["musique", "effets"].forEach((q) => {
+    const i = $("m-vol-" + q), o = $("o-vol-" + q);
+    const aff = () => { o.textContent = Math.round(volumes[q] * 100) + " %"; };
+    i.value = volumes[q]; aff();
+    i.addEventListener("input", () => { changerVolume(q, +i.value); aff(); });
+  });
   $("m-touches-defaut").onclick = () => { touchesParDefaut(); erreur(""); dessinerTouches(); };
 }

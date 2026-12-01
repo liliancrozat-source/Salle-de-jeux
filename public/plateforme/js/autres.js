@@ -27,8 +27,14 @@ export function retirerTous() { for (const id in liste) retirerAutre(id); boites
 export function idsAutres() { return Object.keys(liste); }
 
 // État reçu : e = [x, y, z, angle, vitesse horizontale, vitesse verticale, au sol, sprint], t = ms serveur
+// Fonction appelée quand un autre joueur saute (pour le bruitage).
+let surSautAutre = null;
+export function quandSautAutre(fn) { surSautAutre = fn; }
+
 export function recevoirEtat(id, e, t) {
   const o = liste[id]; if (!o) return;
+  const der = o.buf[o.buf.length - 1];
+  if (der && surSautAutre && der.sol && e[6] !== 1 && e[5] > 4) surSautAutre(e[0], e[1], e[2]);
   o.buf.push({ t, x: e[0], y: e[1], z: e[2], a: e[3], v: e[4], vy: e[5], sol: e[6] === 1, mur: e[6] === 2, sp: !!e[7] });
   if (o.buf.length > 30) o.buf.shift();
 }

@@ -30,6 +30,9 @@ import { majHud, annonce, afficherFin, cacherFin, afficherNiveau, majClic, bascu
 import { initMenu, ouvrirMenu, fermerMenu, menuOuvert, majMenu } from "./menu.js";
 import { trouverNiveau } from "./niveaux/index.js";
 import { lireLocal } from "./outils.js";
+import { jouer, glissade, positionEcoute } from "./son.js";
+import { surMonde } from "./monde.js";
+import { quandSautAutre } from "./autres.js";
 
 const J = new Joueur();
 const MOI = creerBonhomme(COULEURS[0]);
@@ -49,11 +52,15 @@ function recommencerLocal() {
   placerDerriere(J.angle);
   cacherFin();
 }
-J.surChute = () => { partie.chutes++; const c = pointDeReapparition(); J.placer(c.x, c.y, c.z); };
+J.surSon = (nom, force) => jouer(nom, { force });
+surMonde("son", (s) => jouer(s.nom, s));
+quandSautAutre((x, y, z) => jouer("saut", { x, y, z }));
+positionEcoute(J.p);
+J.surChute = () => { jouer("chute"); partie.chutes++; const c = pointDeReapparition(); J.placer(c.x, c.y, c.z); };
 J.surDoubleSaut = (j) => lancerAnneau(j.p);
 J.surSautMural = (j) => lancerAnneau(j.p);
-surPartie("checkpoint", (i) => annonce("Checkpoint " + i + " !"));
-surPartie("arrivee", (t) => { afficherFin(t); libererSouris(); });
+surPartie("checkpoint", (i) => { annonce("Checkpoint " + i + " !"); jouer("checkpoint"); });
+surPartie("arrivee", (t) => { jouer("arrivee"); afficherFin(t); libererSouris(); });
 
 // ---------- Réseau ----------
 brancherEmetteur(envoyerEvt);
@@ -124,7 +131,11 @@ function boucle(t) {
   acc += dt;
   while (acc >= PAS) { etape(PAS); acc -= PAS; }
   MOI.g.position.copy(J.p); MOI.g.rotation.y = J.angle;
+  const phaseAvant = MOI.phase;
   animerBonhomme(MOI, Math.hypot(J.v.x, J.v.z), J.sol, J.v.y, J.sprint, dt, J.glisse);
+  // un bruit de pas à chaque pied posé
+  if (J.sol && Math.hypot(J.v.x, J.v.z) > 1 && Math.floor(MOI.phase / Math.PI) !== Math.floor(phaseAvant / Math.PI)) jouer("pas");
+  glissade(J.glisse && entrees.actif);
   majEffets(J, MOI, dt);
   afficherAutres(dt);
   animerMonde(dt);

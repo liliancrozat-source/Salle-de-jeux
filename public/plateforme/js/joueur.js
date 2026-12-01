@@ -27,6 +27,7 @@ export class Joueur {
     this.ecrase = 0;       // écrasement visuel à l'atterrissage (négatif = étiré au saut)
     this.surDoubleSaut = null;
     this.surChute = null;
+    this.surSon = null;    // (nom, force) : bruitages
   }
 
   placer(x, y, z, angle) {
@@ -54,13 +55,17 @@ export class Joueur {
     this.sprintVerrou = true; this.verrouABouge = false;
   }
 
-  sauter() { this.v.y = Math.sqrt(2 * R.gravite * R.saut); this.sol = false; this.coyote = 0; this.tampon = 0; this.ecrase = -0.6; }
+  son(nom, force) { if (this.surSon) this.surSon(nom, force); }
+
+  sauter() { this.son("saut"); this.v.y = Math.sqrt(2 * R.gravite * R.saut); this.sol = false; this.coyote = 0; this.tampon = 0; this.ecrase = -0.6; }
   doubleSaut() {
+    this.son("double");
     this.v.y = Math.sqrt(2 * R.gravite * R.doubleSaut); this.doubleDispo = false; this.tampon = 0; this.ecrase = -0.7;
     if (this.surDoubleSaut) this.surDoubleSaut(this);
   }
   // Rebond contre un mur : on part vers le haut en s'éloignant du mur, et on récupère le double saut.
   sautMural() {
+    this.son("mur");
     const m = this.mur;
     this.v.y = Math.sqrt(2 * R.gravite * R.murSaut);
     this.v.x = m.nx * R.murPousse; this.v.z = m.nz * R.murPousse;
@@ -70,8 +75,8 @@ export class Joueur {
     if (this.surSautMural) this.surSautMural(this);
   }
   // Envoie le joueur en l'air jusqu'à la hauteur « force » (trampoline, ressort...).
-  propulser(force) { this.v.y = Math.sqrt(2 * R.gravite * force); this.propulse = true; this.doubleDispo = true; this.ecrase = 0.9; this.sol = false; }
-  atterrir() { this.doubleDispo = true; this.ecrase = Math.min(1, Math.abs(this.v.y) / 22 + 0.25); }
+  propulser(force) { this.son("trampo"); this.v.y = Math.sqrt(2 * R.gravite * force); this.propulse = true; this.doubleDispo = true; this.ecrase = 0.9; this.sol = false; }
+  atterrir() { this.son("atterrir", Math.abs(this.v.y)); this.doubleDispo = true; this.ecrase = Math.min(1, Math.abs(this.v.y) / 22 + 0.25); }
 
   // ---------- Un pas de physique ----------
   // dirs : directions demandées (entrees.js), tient : touche de saut enfoncée, yaw : angle de la caméra,
