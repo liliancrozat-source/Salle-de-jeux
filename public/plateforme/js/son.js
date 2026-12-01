@@ -10,6 +10,9 @@ import { lireLocal, ecrireLocal } from "./outils.js";
 export const volumes = { musique: 0.5, effets: 0.8 };
 try { Object.assign(volumes, JSON.parse(lireLocal("pf-son", "{}"))); } catch (e) {}
 
+let analyseur = null;
+// Niveau sonore actuel (0 à 1), pour les tests.
+export function niveau() { if (!analyseur) return 0; const d = new Float32Array(analyseur.fftSize); analyseur.getFloatTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); return m; }
 let ac = null, busEffets = null, busMusique = null, bruitBuf = null, glisseGain = null;
 let ecoute = null; // position de l'oreille (le joueur local)
 
@@ -22,6 +25,7 @@ function demarrer() {
     ac = new C();
     const compresseur = ac.createDynamicsCompressor(); // évite la saturation quand tout sonne en même temps
     compresseur.connect(ac.destination);
+    analyseur = ac.createAnalyser(); analyseur.fftSize = 2048; compresseur.connect(analyseur);
     busEffets = ac.createGain(); busEffets.connect(compresseur);
     busMusique = ac.createGain(); busMusique.connect(compresseur);
     appliquerVolumes();
@@ -29,11 +33,6 @@ function demarrer() {
     bruitBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = bruitBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    // souffle de glissade, toujours en route mais muet tant qu'on ne glisse pas
-    const s = ac.createBufferSource(); s.buffer = bruitBuf; s.loop = true;
-    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.8;
-    glisseGain = ac.createGain(); glisseGain.gain.value = 0;
-    s.connect(f); f.connect(glisseGain); glisseGain.connect(busEffets); s.start();
   }
   if (ac.state === "suspended") ac.resume();
   lancerMusique();
@@ -105,9 +104,22 @@ export function jouer(nom, opts) {
   SONS[nom](v, opts && opts.force || 0);
 }
 
+// Le souffle n'existe que pendant la glissade : rien ne tourne en fond le reste du temps.
+let glisseSource = null;
 export function glissade(oui) {
-  if (!glisseGain) return;
-  glisseGain.gain.setTargetAtTime(oui ? 0.07 : 0, ac.currentTime, oui ? 0.03 : 0.06);
+  if (!ac || ac.state !== "running") return;
+  if (oui && !glisseSource && volumes.effets > 0) {
+    glisseSource = ac.createBufferSource(); glisseSource.buffer = bruitBuf; glisseSource.loop = true;
+    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.8;
+    glisseGain = ac.createGain(); glisseGain.gain.setValueAtTime(0.0001, ac.currentTime);
+    glisseGain.gain.exponentialRampToValueAtTime(0.07, ac.currentTime + 0.05);
+    glisseSource.connect(f); f.connect(glisseGain); glisseGain.connect(busEffets); glisseSource.start();
+  } else if (!oui && glisseSource) {
+    const t = ac.currentTime;
+    glisseGain.gain.setValueAtTime(glisseGain.gain.value, t);
+    glisseGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    glisseSource.stop(t + 0.1); glisseSource = null;
+  }
 }
 
 // ---------- Musique : petite boucle façon console rétro ----------
@@ -129,8 +141,7 @@ function jouerEtape(n, t) {
   if (pas % 2 === 0) bip(hz(acc[0] + (pas % 4 === 2 ? 12 : 0)), 0, PAS_T * 1.8, "triangle", 0.5, t, busMusique);
   // batterie
   if (pas === 0 || pas === 8 || (mesure % 4 === 3 && pas === 14)) bip(130, 40, 0.18, "sine", 0.9, t, busMusique);
-  if (pas === 4 || pas === 12) souffle(0.12, "bandpass", 1800, 0.35, t, busMusique, 0.7);
-  if (pas % 4 === 2) souffle(0.04, "highpass", 7000, 0.18, t, busMusique);
+  if (pas === 4 || pas === 12) { souffle(0.06, "lowpass", 2200, 0.12, t, busMusique); bip(220, 160, 0.06, "triangle", 0.25, t, busMusique); }
   // mélodie (mesures 1 à 4) puis arpèges plus discrets (5 à 8)
   if (mesure < 4) {
     const m = MELODIE[mesure][pas];

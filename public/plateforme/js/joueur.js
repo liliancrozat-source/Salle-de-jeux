@@ -148,6 +148,7 @@ export class Joueur {
     let dep = v.x * dt + pousse.x; p.x += dep; this.resoudreX(solides, dep);
     dep = v.z * dt + pousse.z; p.z += dep; this.resoudreZ(solides, dep);
     const yAvant = p.y;
+    this.etaitAuSol = this.sol; // pour ne compter qu'un vrai atterrissage (pas chaque pas passé au sol)
     this.sol = false; this.support = null;
     p.y += v.y * dt;
     this.resoudreY(solides, autres, yAvant);
@@ -229,7 +230,7 @@ export class Joueur {
       if (v.y <= 0) {
         p.y = b.y + b.h;
         if (appeler(b, "pose", this)) continue; // l'élément a pris la main (trampoline...)
-        if (!this.sol) this.atterrir();
+        if (!this.sol && !this.etaitAuSol) this.atterrir();
         this.sol = true; this.support = b;
       } else p.y = b.y - HAUT - 1e-4;
       v.y = 0;
@@ -242,7 +243,7 @@ export class Joueur {
       if (yAvant < haut - 0.05 || p.y >= haut) continue;
       if (!(p.x + LARG > b.x && p.x - LARG < b.x + b.w && p.z + LARG > b.z && p.z - LARG < b.z + b.d)) continue;
       p.y = haut; v.y = 0;
-      if (!this.sol) this.atterrir();
+      if (!this.sol && !this.etaitAuSol) this.atterrir();
       this.sol = true; this.support = b;
     }
   }
