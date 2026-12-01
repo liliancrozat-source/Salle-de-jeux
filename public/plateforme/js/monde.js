@@ -92,6 +92,8 @@ export function charger(niveau) {
     monde.elements.push(inst);
     if (inst.solide !== undefined) (inst.mobile ? monde.mobiles.push(inst) : ranger(inst));
     if (inst.porteur) monde.porteurs.push(inst);
+    // un élément fait de plusieurs boîtes (bateau : fond + bords) déclare ses morceaux dans « parties »
+    if (inst.parties) inst.parties.forEach((b) => { b.parent = inst; monde.mobiles.push(b); if (b.porteur) monde.porteurs.push(b); });
     if (T.zone) monde.zones.push(inst);
     if (T.maj) monde.avecMaj.push(inst);
     if (T.anim) monde.avecAnim.push(inst);

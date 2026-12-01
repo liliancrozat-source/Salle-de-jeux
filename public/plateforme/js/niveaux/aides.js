@@ -51,16 +51,26 @@ export function fabriquer(niveau) {
     pente(x, z, w, d, base, haut1, haut2, axe, aspect) { return n.ajouter({ type: "pente", x, z, w, d, base, haut1, haut2, axe: axe || "z", aspect: aspect || "herbe" }); },
     // Courant d'eau : surface à surf1 au début et surf2 à la fin, il coule vers le côté le plus bas.
     courant(x, z, w, d, surf1, surf2, axe, force) { return n.ajouter({ type: "courant", x, z, w, d, surf1, surf2, axe: axe || "z", force }); },
-    // Rivière toute faite le long de z : lit en pente + deux berges + l'eau. x, z : coin de départ (côté haut),
-    // largeur du lit, longueur, hauteur du lit au départ et à l'arrivée. options : { profondeur, berge, force, aspectLit }
-    riviere(x, z, largeur, longueur, lit1, lit2, o) {
+    // Rivière qui coule vers +z, en tronçons. x : bord gauche du lit, largeur du lit,
+    // points : [[z, hauteur du lit], ...] dans l'ordre. Chaque tronçon a sa propre pente ; le courant va plus vite
+    // quand ça descend fort et ralentit sur le plat ou quand ça remonte un peu.
+    // options : { profondeur (0.6), berge (hauteur des berges au-dessus du lit, 1.5), aspectLit, force (fixe) }
+    riviere(x, largeur, points, o) {
       o = o || {};
-      const prof = o.profondeur || 0.5, berge = o.berge != null ? o.berge : 1.2, bas = Math.min(lit1, lit2) - 1;
-      n.pente(x, z, largeur, longueur, bas, lit1, lit2, "z", o.aspectLit || "#9c8a64");
-      n.pente(x - 1, z, 1, longueur, bas, lit1 + berge, lit2 + berge, "z");
-      n.pente(x + largeur, z, 1, longueur, bas, lit1 + berge, lit2 + berge, "z");
-      n.courant(x, z, largeur, longueur, lit1 + prof, lit2 + prof, "z", o.force);
+      const prof = o.profondeur || 0.6, berge = o.berge != null ? o.berge : 1.5;
+      const bas = Math.min(...points.map((q) => q[1])) - 1;
+      for (let i = 0; i + 1 < points.length; i++) {
+        const [z1, l1] = points[i], [z2, l2] = points[i + 1], long = z2 - z1, pente = (l1 - l2) / long;
+        const force = o.force != null ? o.force : Math.max(0.8, Math.min(6, 1.2 + pente * 14));
+        n.pente(x, z1, largeur, long, bas, l1, l2, "z", o.aspectLit || "#9c8a64");
+        n.pente(x - 1, z1, 1, long, bas, l1 + berge, l2 + berge, "z");
+        n.pente(x + largeur, z1, 1, long, bas, l1 + berge, l2 + berge, "z");
+        n.ajouter({ type: "courant", x, z: z1, w: largeur, d: long, surf1: l1 + prof, surf2: l2 + prof, axe: "z", force, sens: 1 });
+      }
     },
+    // Bateau amarré en (cx, cz) sur une rivière qui coule vers +z ; il part quand quelqu'un monte dedans
+    // et s'arrête en zFin. options : { largeur, longueur, retour (secondes avant de revenir au quai) }
+    bateau(cx, cz, zFin, o) { return n.ajouter(Object.assign({ type: "bateau", cx, cz, zFin }, o)); },
     texte(texte, x, y, z) { return n.ajouter({ type: "etiquette", texte, x, y, z }); },
     // { ciel, brouillard: [début, fin], mer: hauteur ou null, couleurMer }
     ambiance(a) { ambiance = a; },

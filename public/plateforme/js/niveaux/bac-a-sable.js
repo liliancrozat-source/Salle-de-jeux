@@ -28,11 +28,14 @@ export default {
     [-20, -24, -28].forEach((z) => n.fragile(-20, 3, z, 2.5, 2.5));
     n.texte("Fragiles", -20, 5.2, -18);
 
-    // --- Rivière en pente (côté droit, au fond) : on monte l'escalier et on se laisse emporter ---
-    n.bloc(22, 0, -30, 6, 4, 4);                                    // butte en haut de la rivière
-    [1, 2, 3].forEach((h, i) => n.bloc(18 + i, 0, -30, 1, h, 4));     // escalier pour y monter
-    n.riviere(23, -26, 4, 26, 3.5, 0, { force: 3.5 });              // descend de 3,5 à 0 sur 26 blocs
-    n.texte("Rivière : laisse-toi porter", 25, 6.5, -28);
+    // --- Rivière et bateau (côté droit) : on monte l'escalier, on saute dans le bateau ---
+    // Profil irrégulier : calme, raide, presque plat, petite remontée, raide, puis calme jusqu'au bout.
+    n.riviere(23, 8, [[-26, 6.4], [-19, 5.9], [-12, 4.3], [-5, 3.9], [1, 4.15], [8, 2.4], [15, 1.5], [22, 0.6], [30, 0]]);
+    n.bloc(22, 0, -31, 10, 7, 5);                                    // quai (même hauteur que le haut de l'escalier) en haut de la rivière
+    for (let i = 1; i <= 7; i++) n.bloc(14 + i, 0, -31, 1, i, 4);   // escalier pour y monter
+    n.bloc(22, 0, 30, 10, 1.6, 1, C.pierre);                         // butée au bout de la rivière
+    n.bateau(27, -23, 26.5);
+    n.texte("Saute dans le bateau !", 27, 10, -26);
 
     // --- Objets coop (derrière le départ) : plaques, portes, caisses ---
     n.texte("Retourne-toi : portes et caisses", 0, 2.6, 9);

@@ -47,6 +47,7 @@ export default {
   },
   zone(inst, J) {
     const p = J.p;
+    if (J.sol && J.support && J.support.parent) return; // dans un bateau : c'est le bateau qui avance, pas nous
     if (p.x < inst.x || p.x > inst.x + inst.w || p.z < inst.z || p.z > inst.z + inst.d) return;
     const s = inst.T.surface(inst, p.x, p.z);
     if (p.y > s || p.y < s - 2.5) return;

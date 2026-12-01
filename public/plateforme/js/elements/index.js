@@ -36,5 +36,6 @@ import plaque from "./plaque.js";
 import porte from "./porte.js";
 import pente from "./pente.js";
 import courant from "./courant.js";
+import bateau from "./bateau.js";
 
-export const TYPES = { bloc, mobile, fragile, trampoline, checkpoint, arrivee, etiquette, caisse, plaque, porte, pente, courant };
+export const TYPES = { bloc, mobile, fragile, trampoline, checkpoint, arrivee, etiquette, caisse, plaque, porte, pente, courant, bateau };
