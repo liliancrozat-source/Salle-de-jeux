@@ -51,6 +51,7 @@ function recommencerLocal() {
 }
 J.surChute = () => { partie.chutes++; const c = pointDeReapparition(); J.placer(c.x, c.y, c.z); };
 J.surDoubleSaut = (j) => lancerAnneau(j.p);
+J.surSautMural = (j) => lancerAnneau(j.p);
 surPartie("checkpoint", (i) => annonce("Checkpoint " + i + " !"));
 surPartie("arrivee", (t) => { afficherFin(t); libererSouris(); });
 
@@ -122,7 +123,7 @@ function boucle(t) {
   acc += dt;
   while (acc >= PAS) { etape(PAS); acc -= PAS; }
   MOI.g.position.copy(J.p); MOI.g.rotation.y = J.angle;
-  animerBonhomme(MOI, Math.hypot(J.v.x, J.v.z), J.sol, J.v.y, J.sprint, dt);
+  animerBonhomme(MOI, Math.hypot(J.v.x, J.v.z), J.sol, J.v.y, J.sprint, dt, J.glisse);
   majEffets(J, MOI, dt);
   afficherAutres(dt);
   animerMonde(dt);

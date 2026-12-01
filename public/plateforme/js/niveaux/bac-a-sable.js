@@ -17,7 +17,8 @@ export default {
     // deux murs face à face (pour de futurs essais de saut contre un mur)
     n.bloc(10, 0, -24, 1, 9, 14, C.pierre);
     n.bloc(14, 0, -24, 1, 9, 14, C.pierre);
-    n.texte("Couloir entre deux murs", 12.5, 10.5, -17);
+    n.texte("Rebondis d'un mur à l'autre pour monter", 12.5, 10.5, -17);
+    n.plat(12.5, 9, -27, 5, 6, C.arrivee); // palier en haut du couloir
 
     // quelques éléments
     n.trampoline(-20, 1, 8, 3, 3, 8);

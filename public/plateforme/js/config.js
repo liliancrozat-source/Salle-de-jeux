@@ -8,7 +8,8 @@ export const COULEURS = [0xff8a1f, 0x3fa9ff, 0x4fcf5a, 0xff5fa8]; // une couleur
 export const DEFAUT = {
   vitesse: 7, accel: 45, frein: 55, airControle: 0.7, saut: 2.6, gravite: 38, chute: 1.6, chuteMax: 28,
   coyote: 0.10, tampon: 0.12, camDist: 7, camHaut: 1.2, sensi: 1, rotation: 14, camAuto: 0.6, camCote: 0.35,
-  doubleSaut: 1.6, sprint: 1.6, doubleAppui: 0.3
+  doubleSaut: 1.6, sprint: 1.6, doubleAppui: 0.3,
+  murSaut: 2.2, murPousse: 6.5, murGlisse: 3.5, murBlocage: 0.18
 };
 
 // [clé, libellé, unité, min, max, pas, aide]
@@ -26,6 +27,10 @@ export const CURSEURS = [
   ["doubleSaut", "Hauteur du double saut", "blocs", 0, 4, 0.1, "Deuxième appui sur Espace en l'air. 0 = pas de double saut."],
   ["sprint", "Vitesse de sprint", "×", 1, 2.5, 0.05, "Double appui sur avancer, puis garde la touche enfoncée."],
   ["doubleAppui", "Délai du double appui", "s", 0.15, 0.5, 0.01, "Temps max entre les deux appuis pour déclencher le sprint."],
+  ["murSaut", "Saut contre un mur : hauteur", "blocs", 0, 4, 0.1, "En l'air collé à un mur, Espace fait rebondir en s'éloignant du mur. 0 = désactivé."],
+  ["murPousse", "Saut contre un mur : éjection", "blocs/s", 2, 12, 0.1, "À quelle vitesse le rebond t'écarte du mur."],
+  ["murGlisse", "Glissade le long du mur", "blocs/s", 0.5, 28, 0.5, "Vitesse de chute max collé à un mur. Au maximum, on ne glisse plus du tout."],
+  ["murBlocage", "Contrôle coupé après le rebond", "s", 0, 0.5, 0.01, "Un court instant sans diriger le perso après le rebond, pour ne pas revenir dans le mur tout de suite."],
   ["rotation", "Vitesse de rotation du perso", "", 4, 30, 1, "À quelle vitesse il se tourne vers où il va."],
   ["camDist", "Distance de la caméra", "blocs", 3, 14, 0.1, ""],
   ["camHaut", "Hauteur de la caméra", "blocs", 0, 4, 0.1, "Au-dessus de la tête du perso."],
