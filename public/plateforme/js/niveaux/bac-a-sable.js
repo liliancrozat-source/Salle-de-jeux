@@ -12,7 +12,7 @@ export default {
 
     // marches de 1, 2, 3 et 4 blocs
     [1, 2, 3, 4].forEach((h, i) => n.bloc(-14 + i * 4, 0, -10, 3, h, 3, C.pierre));
-    n.texte("Marches : 1, 2, 3, 4 blocs", -8, 6, -8.5);
+    n.texte("Marches : 1, 2, 3, 4 blocs (accroche-toi à la 4)", -8, 6, -8.5);
 
     // deux murs face à face (pour de futurs essais de saut contre un mur)
     n.bloc(10, 0, -24, 1, 9, 14, C.pierre);

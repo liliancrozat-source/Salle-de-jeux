@@ -35,7 +35,7 @@ export function recevoirEtat(id, e, t) {
   const o = liste[id]; if (!o) return;
   const der = o.buf[o.buf.length - 1];
   if (der && surSautAutre && der.sol && e[6] !== 1 && e[5] > 4) surSautAutre(e[0], e[1], e[2]);
-  o.buf.push({ t, x: e[0], y: e[1], z: e[2], a: e[3], v: e[4], vy: e[5], sol: e[6] === 1, mur: e[6] === 2, sp: !!e[7] });
+  o.buf.push({ t, x: e[0], y: e[1], z: e[2], a: e[3], v: e[4], vy: e[5], sol: e[6] === 1, pose: e[6] === 3 ? "accroche" : e[6] === 2 ? "mur" : null, sp: !!e[7] });
   if (o.buf.length > 30) o.buf.shift();
 }
 
@@ -58,7 +58,7 @@ export function majAutres() {
     o.x = nx; o.y = ny; o.z = nz;
     bo.x = nx - 0.35; bo.y = ny; bo.z = nz - 0.35; bo.cx = nx; bo.cz = nz;
     o.a = A.a + ecartAngle(A.a, N.a) * Math.min(1, k);
-    o.v = N.v; o.vy = N.vy; o.sol = N.sol; o.mur = N.mur; o.sp = N.sp;
+    o.v = N.v; o.vy = N.vy; o.sol = N.sol; o.pose = N.pose; o.sp = N.sp;
     boites.push(bo);
   }
 }
@@ -71,6 +71,6 @@ export function afficherAutres(dt) {
     o.B.g.visible = true;
     o.B.g.position.set(o.x, o.y, o.z);
     o.B.g.rotation.y = o.a;
-    animerBonhomme(o.B, o.v, o.sol, o.vy, o.sp, dt, o.mur);
+    animerBonhomme(o.B, o.v, o.sol, o.vy, o.sp, dt, o.pose);
   }
 }

@@ -9,7 +9,8 @@ export const DEFAUT = {
   vitesse: 7, accel: 45, frein: 55, airControle: 0.7, saut: 2.6, gravite: 38, chute: 1.6, chuteMax: 28,
   coyote: 0.10, tampon: 0.12, camDist: 7, camHaut: 1.2, sensi: 1, rotation: 14, camAuto: 0.6, camCote: 0.35,
   doubleSaut: 1.6, sprint: 1.6, doubleAppui: 0.3,
-  murSaut: 2.2, murPousse: 6.5, murGlisse: 3.5, murBlocage: 0.18
+  murSaut: 2.2, murPousse: 6.5, murGlisse: 3.5, murBlocage: 0.18,
+  accroche: 1, grimpe: 0.3
 };
 
 // [clé, libellé, unité, min, max, pas, aide]
@@ -31,6 +32,8 @@ export const CURSEURS = [
   ["murPousse", "Saut contre un mur : éjection", "blocs/s", 2, 12, 0.1, "À quelle vitesse le rebond t'écarte du mur."],
   ["murGlisse", "Glissade le long du mur", "blocs/s", 0.5, 28, 0.5, "Vitesse de chute max collé à un mur. Au maximum, on ne glisse plus du tout."],
   ["murBlocage", "Contrôle coupé après le rebond", "s", 0, 0.5, 0.01, "Un court instant sans diriger le perso après le rebond, pour ne pas revenir dans le mur tout de suite."],
+  ["accroche", "Accroche au rebord", "", 0, 1, 1, "1 = activée : en l'air contre un bord à portée de mains, on s'y accroche. Espace pour monter, partir à l'opposé du mur pour lâcher."],
+  ["grimpe", "Durée pour se hisser", "s", 0.1, 0.8, 0.01, "Temps pour monter sur le rebord après Espace."],
   ["rotation", "Vitesse de rotation du perso", "", 4, 30, 1, "À quelle vitesse il se tourne vers où il va."],
   ["camDist", "Distance de la caméra", "blocs", 3, 14, 0.1, ""],
   ["camHaut", "Hauteur de la caméra", "blocs", 0, 4, 0.1, "Au-dessus de la tête du perso."],

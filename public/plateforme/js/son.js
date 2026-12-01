@@ -90,6 +90,8 @@ const SONS = {
     [[67, 0], [72, .12], [76, .24], [79, .36], [76, .52], [79, .64], [84, .8]].forEach(([m, d], i) => bip(hz(m), 0, i === 6 ? 0.7 : 0.16, "square", 0.1 * v, t + d));
     [[48, 0], [55, .36], [60, .8]].forEach(([m, d]) => bip(hz(m), 0, 0.4, "triangle", 0.25 * v, t + d));
   },
+  accroche: (v) => { souffle(0.07, "lowpass", 600, 0.3 * v); bip(180, 120, 0.08, "triangle", 0.2 * v); },
+  grimpe: (v) => bip(220, 520, 0.2, "triangle", 0.18 * v),
   chute: (v) => bip(700, 70, 0.7, "sine", 0.25 * v)
 };
 

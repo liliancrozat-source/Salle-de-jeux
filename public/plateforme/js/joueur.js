@@ -24,6 +24,9 @@ export class Joueur {
     this.mur = { nx: 0, nz: 0, t: 0, contact: false }; // dernier mur touché en l'air (normale, délai de grâce)
     this.glisse = false;   // en train de glisser le long d'un mur
     this.blocage = 0;      // temps restant sans contrôle après un saut contre un mur
+    this.accroche = null;  // suspendu à un rebord : { b, nx, nz, haut }
+    this.grimpe = null;    // en train de se hisser : { t, de, vers, b }
+    this.relache = 0;      // court délai après avoir lâché un rebord, pour ne pas s'y raccrocher aussitôt
     this.ecrase = 0;       // écrasement visuel à l'atterrissage (négatif = étiré au saut)
     this.surDoubleSaut = null;
     this.surChute = null;
@@ -34,11 +37,14 @@ export class Joueur {
     this.p.set(x, y, z); this.v.set(0, 0, 0);
     this.sol = true; this.support = null; this.doubleDispo = true; this.sprint = false; this.sprintVerrou = false; this.propulse = false;
     this.mur.t = 0; this.mur.contact = false; this.glisse = false; this.blocage = 0;
+    this.accroche = null; this.grimpe = null; this.relache = 0;
     if (angle != null) this.angle = angle;
   }
 
   // ---------- Actions déclenchées par le clavier ----------
   appuiSaut() {
+    if (this.accroche) { this.seHisser(); return; }
+    if (this.grimpe) return;
     if (!this.sol && this.coyote <= 0 && this.mur.t > 0 && R.murSaut > 0) this.sautMural();
     else if (!this.sol && this.coyote <= 0 && this.doubleDispo && R.doubleSaut > 0) this.doubleSaut();
     else this.tampon = R.tampon || 0.001;
@@ -74,6 +80,57 @@ export class Joueur {
     this.blocage = R.murBlocage; m.t = 0; m.contact = false; this.glisse = false; this.ecrase = -0.6;
     if (this.surSautMural) this.surSautMural(this);
   }
+  // ---------- Accroche au rebord ----------
+  // Appelée après les collisions horizontales : on vient de pousser contre un mur en l'air.
+  essayerAccroche(solides) {
+    const p = this.p, m = this.mur, b = m.b;
+    if (!R.accroche || !b || this.v.y > 2 || this.relache > 0) return;
+    const haut = b.y + b.h, ecart = haut - p.y;
+    if (ecart < 1.15 || ecart > HAUT + 0.5) return;          // le bord doit être à portée de mains (bras levés)
+    const dest = Joueur._dest;
+    dest.x = p.x - m.nx * (LARG + 0.5); dest.y = haut; dest.z = p.z - m.nz * (LARG + 0.5);
+    if (dest.x < b.x || dest.x > b.x + b.w || dest.z < b.z || dest.z > b.z + b.d) return; // on ne monterait pas sur ce bloc
+    for (let i = 0; i < solides.length; i++) if (solides[i].solide && chevauche(dest, solides[i])) return; // pas de place au-dessus
+    this.accroche = { b, nx: m.nx, nz: m.nz, haut };
+    p.y = haut - 1.58; this.v.set(0, 0, 0); // mains posées sur le rebord
+    this.doubleDispo = true; this.glisse = false; this.sprint = false; this.propulse = false;
+    this.angle = Math.atan2(-m.nx, -m.nz);
+    this.son("accroche");
+  }
+  lacherRebord() { this.accroche = null; this.relache = 0.35; }
+  seHisser() {
+    const a = this.accroche, p = this.p;
+    this.grimpe = { t: 0, b: a.b, de: p.clone(), vers: new THREE.Vector3(p.x - a.nx * (LARG + 0.5), a.haut, p.z - a.nz * (LARG + 0.5)) };
+    this.accroche = null;
+    this.son("grimpe");
+  }
+  // Suspendu : on suit le bloc s'il bouge, on lâche si on part à l'opposé du mur. Renvoie vrai si on reste accroché.
+  majAccroche(dirs, yaw) {
+    const a = this.accroche, b = a.b, p = this.p;
+    if (!b.solide) { this.lacherRebord(); return false; }
+    p.x += b.dx; p.y += b.dy; p.z += b.dz;
+    const mx = -Math.sin(yaw) * dirs.f + Math.cos(yaw) * dirs.l, mz = -Math.cos(yaw) * dirs.f - Math.sin(yaw) * dirs.l;
+    const lm = Math.hypot(mx, mz);
+    if (lm > 0 && (mx * a.nx + mz * a.nz) / lm > 0.5) { this.lacherRebord(); return false; }
+    this.v.set(0, 0, 0); this.sol = false; this.glisse = false; this.coyote = 0;
+    return true;
+  }
+  // Se hisser : d'abord monter jusqu'au rebord, puis avancer dessus.
+  majGrimpe(dt) {
+    const g = this.grimpe, p = this.p, b = g.b;
+    g.de.x += b.dx; g.de.y += b.dy; g.de.z += b.dz; g.vers.x += b.dx; g.vers.y += b.dy; g.vers.z += b.dz;
+    g.t += dt / Math.max(0.05, R.grimpe);
+    const lisse = (k) => k * k * (3 - 2 * k);
+    const k1 = lisse(Math.min(1, g.t / 0.55)), k2 = lisse(Math.max(0, Math.min(1, (g.t - 0.5) / 0.5)));
+    p.y = g.de.y + (g.vers.y - g.de.y) * k1;
+    p.x = g.de.x + (g.vers.x - g.de.x) * k2;
+    p.z = g.de.z + (g.vers.z - g.de.z) * k2;
+    if (g.t >= 1) {
+      p.copy(g.vers); this.v.set(0, 0, 0);
+      this.sol = true; this.support = b; this.grimpe = null; this.doubleDispo = true; this.coyote = R.coyote;
+    }
+  }
+
   // Envoie le joueur en l'air jusqu'à la hauteur « force » (trampoline, ressort...).
   propulser(force) { this.son("trampo"); this.v.y = Math.sqrt(2 * R.gravite * force); this.propulse = true; this.doubleDispo = true; this.ecrase = 0.9; this.sol = false; }
   atterrir() { this.son("atterrir", Math.abs(this.v.y)); this.doubleDispo = true; this.ecrase = Math.min(1, Math.abs(this.v.y) / 22 + 0.25); }
@@ -83,6 +140,11 @@ export class Joueur {
   // autres : boîtes des autres joueurs (autres.js)
   etape(dt, dirs, tient, yaw, autres) {
     const p = this.p, v = this.v;
+    this.relache = Math.max(0, this.relache - dt);
+
+    // 0. suspendu à un rebord ou en train de se hisser : pas de physique normale
+    if (this.grimpe) { this.majGrimpe(dt); zonesMonde(this); return; }
+    if (this.accroche && this.majAccroche(dirs, yaw)) { zonesMonde(this); return; }
 
     // 1. on suit ce qui nous porte (plateforme mobile, tête d'un autre joueur)
     if (this.sol && this.support && this.support.porteur) { p.x += this.support.dx; p.y += this.support.dy; p.z += this.support.dz; }
@@ -147,6 +209,7 @@ export class Joueur {
     this.mur.t = Math.max(0, this.mur.t - dt); this.mur.contact = false;
     let dep = v.x * dt + pousse.x; p.x += dep; this.resoudreX(solides, dep);
     dep = v.z * dt + pousse.z; p.z += dep; this.resoudreZ(solides, dep);
+    if (this.mur.contact) this.essayerAccroche(solides);
     const yAvant = p.y;
     this.etaitAuSol = this.sol; // pour ne compter qu'un vrai atterrissage (pas chaque pas passé au sol)
     this.sol = false; this.support = null;
@@ -197,7 +260,7 @@ export class Joueur {
     if (this.sol) return;
     const milieu = this.p.y + HAUT * 0.5;
     if (b.y > milieu || b.y + b.h < milieu + 0.2) return;
-    this.mur.nx = nx; this.mur.nz = nz; this.mur.t = 0.15; this.mur.contact = true;
+    this.mur.nx = nx; this.mur.nz = nz; this.mur.t = 0.15; this.mur.contact = true; this.mur.b = b;
   }
 
   resoudreX(solides, dep) {
@@ -249,3 +312,4 @@ export class Joueur {
   }
 }
 Joueur._pousse = { x: 0, z: 0 };
+Joueur._dest = { x: 0, y: 0, z: 0 };

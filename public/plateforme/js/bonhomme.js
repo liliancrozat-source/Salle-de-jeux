@@ -59,10 +59,17 @@ export function supprimerBonhomme(B) {
   if (B.etiquette) { B.etiquette.material.map.dispose(); B.etiquette.material.dispose(); }
 }
 
-// v : vitesse horizontale, vy : vitesse verticale, mur : glisse le long d'un mur (face au mur)
-export function animerBonhomme(B, v, sol, vy, sprint, dt, mur) {
+// v : vitesse horizontale, vy : vitesse verticale, pose : "mur" (glisse le long d'un mur), "accroche" (suspendu à un rebord)
+export function animerBonhomme(B, v, sol, vy, sprint, dt, pose) {
   const k = Math.min(1, v / 7);
-  if (mur) {
+  if (pose === "accroche") {
+    // bras tendus vers le haut, jambes qui pendent
+    const f = Math.min(1, dt * 16);
+    B.brasG.rotation.x += (-2.8 - B.brasG.rotation.x) * f; B.brasD.rotation.x += (-2.8 - B.brasD.rotation.x) * f;
+    B.brasG.rotation.z += (-0.12 - B.brasG.rotation.z) * f; B.brasD.rotation.z += (0.12 - B.brasD.rotation.z) * f;
+    B.jambeG.rotation.x += (0.2 - B.jambeG.rotation.x) * f; B.jambeD.rotation.x += (0.05 - B.jambeD.rotation.x) * f;
+    B.corps.rotation.x += (0 - B.corps.rotation.x) * f;
+  } else if (pose === "mur") {
     // mains plaquées contre le mur au-dessus de la tête, une jambe repliée
     const f = Math.min(1, dt * 14);
     B.brasG.rotation.x += (-2.6 - B.brasG.rotation.x) * f; B.brasD.rotation.x += (-2.6 - B.brasD.rotation.x) * f;

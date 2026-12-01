@@ -75,7 +75,7 @@ export function envoyerEtat(J) {
   if (!enLigne()) return;
   const t = performance.now(); if (t - NET.dernierEnvoi < 50) return; NET.dernierEnvoi = t;
   NET.socket.volatile.emit("pf:etat", [+J.p.x.toFixed(3), +J.p.y.toFixed(3), +J.p.z.toFixed(3), +J.angle.toFixed(3),
-    +Math.hypot(J.v.x, J.v.z).toFixed(2), +J.v.y.toFixed(2), J.sol ? 1 : J.glisse ? 2 : 0, J.sprint ? 1 : 0]);
+    +Math.hypot(J.v.x, J.v.z).toFixed(2), +J.v.y.toFixed(2), J.sol ? 1 : J.accroche || J.grimpe ? 3 : J.glisse ? 2 : 0, J.sprint ? 1 : 0]);
 }
 // Événement d'un élément du niveau ({ id, ... }), relayé aux autres avec l'heure du serveur.
 export function envoyerEvt(m) { if (enLigne()) NET.socket.emit("pf:evt", m); }

@@ -132,7 +132,7 @@ function boucle(t) {
   while (acc >= PAS) { etape(PAS); acc -= PAS; }
   MOI.g.position.copy(J.p); MOI.g.rotation.y = J.angle;
   const phaseAvant = MOI.phase;
-  animerBonhomme(MOI, Math.hypot(J.v.x, J.v.z), J.sol, J.v.y, J.sprint, dt, J.glisse);
+  animerBonhomme(MOI, Math.hypot(J.v.x, J.v.z), J.sol, J.v.y, J.sprint, dt, J.accroche || J.grimpe ? "accroche" : J.glisse ? "mur" : null);
   // un bruit de pas à chaque pied posé
   if (J.sol && Math.hypot(J.v.x, J.v.z) > 1 && Math.floor(MOI.phase / Math.PI) !== Math.floor(phaseAvant / Math.PI)) jouer("pas");
   glissade(J.glisse && entrees.actif);
