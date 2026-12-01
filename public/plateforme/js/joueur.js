@@ -26,6 +26,7 @@ export class Joueur {
     this.blocage = 0;      // temps restant sans contrôle après un saut contre un mur
     this.accroche = null;  // suspendu à un rebord : { b, nx, nz, haut }
     this.grimpe = null;    // en train de se hisser : { t, de, vers, b }
+    this.dansEau = false; this.courantX = 0; this.courantZ = 0; // courant d'eau qui nous entraîne
     this.relache = 0;      // court délai après avoir lâché un rebord, pour ne pas s'y raccrocher aussitôt
     this.ecrase = 0;       // écrasement visuel à l'atterrissage (négatif = étiré au saut)
     this.surDoubleSaut = null;
@@ -171,7 +172,7 @@ export class Joueur {
     if (lm > 0) {
       const amp = Math.min(1, lm); mx /= lm; mz /= lm;
       if ((!f || f < 0) && !this.sprintVerrou) this.sprint = false; // double appui : seulement en avançant
-      const vmax = R.vitesse * (this.sprint ? R.sprint : 1) * (this.pousse > 0 ? 0.5 : 1); // plus lent en poussant une caisse
+      const vmax = R.vitesse * (this.sprint ? R.sprint : 1) * (this.pousse > 0 ? 0.5 : 1) * (this.dansEau ? 0.6 : 1); // plus lent en poussant une caisse ou dans l'eau
       let ex = mx * vmax * amp - hx, ez = mz * vmax * amp - hz;
       const le = Math.hypot(ex, ez), pas = R.accel * ctrl * dt;
       if (le > pas) { ex *= pas / le; ez *= pas / le; }
@@ -208,8 +209,8 @@ export class Joueur {
     // 7. déplacement axe par axe avec collisions
     const solides = candidats(p.x - LARG - 1, p.x + LARG + 1, p.z - LARG - 1, p.z + LARG + 1);
     this.mur.t = Math.max(0, this.mur.t - dt); this.mur.contact = false;
-    let dep = v.x * dt + pousse.x; p.x += dep; this.resoudreX(solides, dep);
-    dep = v.z * dt + pousse.z; p.z += dep; this.resoudreZ(solides, dep);
+    let dep = (v.x + this.courantX) * dt + pousse.x; p.x += dep; this.resoudreX(solides, dep);
+    dep = (v.z + this.courantZ) * dt + pousse.z; p.z += dep; this.resoudreZ(solides, dep);
     if (this.mur.contact) this.essayerAccroche(solides);
     const yAvant = p.y;
     this.etaitAuSol = this.sol; // pour ne compter qu'un vrai atterrissage (pas chaque pas passé au sol)
@@ -217,8 +218,11 @@ export class Joueur {
     p.y += v.y * dt;
     this.resoudreY(solides, autres, yAvant);
 
-    // 8. zones (checkpoints, arrivée...) et chute dans le vide
+    // 8. zones (checkpoints, arrivée, eau...) et chute dans le vide
+    const etaitDansEau = this.dansEau;
+    this.dansEau = false; this.courantX = 0; this.courantZ = 0;
     zonesMonde(this);
+    if (this.dansEau && !etaitDansEau && v.y < -2) this.son("plouf");
     if (p.y < monde.vide && this.surChute) this.surChute(this);
     this.ecrase *= Math.pow(0.0005, dt);
   }
@@ -258,7 +262,7 @@ export class Joueur {
   // On retient un mur touché en l'air s'il est assez haut (il couvre la poitrine) : on peut alors
   // glisser dessus et rebondir. Un petit délai de grâce permet d'appuyer sur Espace juste après l'avoir quitté.
   toucherMur(b, nx, nz) {
-    if (this.sol) return;
+    if (this.sol || b.pente) return; // le flanc d'une pente n'est pas un mur où glisser ou s'accrocher
     const milieu = this.p.y + HAUT * 0.5;
     if (b.y > milieu || b.y + b.h < milieu + 0.2) return;
     this.mur.nx = nx; this.mur.nz = nz; this.mur.t = 0.15; this.mur.contact = true; this.mur.b = b;
@@ -277,6 +281,7 @@ export class Joueur {
     for (let i = 0; i < solides.length; i++) {
       const b = solides[i];
       if (!b.solide || !chevauche(p, b)) continue;
+      if (b.pente && p.y >= b.hauteur(p.x, p.z) - 0.55) continue; // on monte sur la pente au lieu de s'y cogner
       if (b.poussable && dep !== 0 && this.pousser(b, "x", dep > 0 ? p.x + LARG - b.x : -(b.x + b.w - (p.x - LARG))) && !chevauche(p, b)) continue;
       const droite = dep > 0 || (dep === 0 && p.x < b.x + b.w / 2);
       p.x = droite ? b.x - LARG - 1e-4 : b.x + b.w + LARG + 1e-4;
@@ -289,6 +294,7 @@ export class Joueur {
     for (let i = 0; i < solides.length; i++) {
       const b = solides[i];
       if (!b.solide || !chevauche(p, b)) continue;
+      if (b.pente && p.y >= b.hauteur(p.x, p.z) - 0.55) continue;
       if (b.poussable && dep !== 0 && this.pousser(b, "z", dep > 0 ? p.z + LARG - b.z : -(b.z + b.d - (p.z - LARG))) && !chevauche(p, b)) continue;
       const avant = dep > 0 || (dep === 0 && p.z < b.z + b.d / 2);
       p.z = avant ? b.z - LARG - 1e-4 : b.z + b.d + LARG + 1e-4;
@@ -296,10 +302,23 @@ export class Joueur {
       this.toucherMur(b, 0, avant ? -1 : 1);
     }
   }
+  // Pente : le sol est à la hauteur de la surface sous nos pieds. En descendant, on reste collé à la pente
+  // (sinon on décollerait à chaque pas et on « sautillerait »).
+  poserSurPente(b) {
+    const p = this.p, v = this.v;
+    if (v.y > 0 || p.x < b.x || p.x > b.x + b.w || p.z < b.z || p.z > b.z + b.d) return;
+    const h = b.hauteur(p.x, p.z);
+    if (p.y > h + (this.etaitAuSol ? 0.3 : 0) || p.y < h - 0.6) return;
+    p.y = h; v.y = 0;
+    if (!this.sol && !this.etaitAuSol) this.atterrir();
+    this.sol = true; this.support = b;
+  }
+
   resoudreY(solides, autres, yAvant) {
     const p = this.p, v = this.v;
     for (let i = 0; i < solides.length; i++) {
       const b = solides[i];
+      if (b.pente) { this.poserSurPente(b); continue; }
       if (!b.solide || !chevauche(p, b)) continue;
       if (v.y <= 0) {
         p.y = b.y + b.h;

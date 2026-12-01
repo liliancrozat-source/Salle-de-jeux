@@ -96,6 +96,7 @@ const SONS = {
   declic: (v) => bip(500, 350, 0.05, "square", 0.06 * v),
   porte: (v) => { souffle(0.45, "lowpass", 260, 0.35 * v); bip(90, 70, 0.45, "sawtooth", 0.05 * v); },
   frotte: (v) => souffle(0.18, "bandpass", 420, 0.25 * v, null, null, 1.5),
+  plouf: (v) => { souffle(0.35, "lowpass", 900, 0.4 * v); bip(400, 150, 0.2, "sine", 0.15 * v); },
   chute: (v) => bip(700, 70, 0.7, "sine", 0.25 * v)
 };
 

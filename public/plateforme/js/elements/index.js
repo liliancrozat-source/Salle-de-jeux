@@ -34,5 +34,7 @@ import etiquette from "./etiquette.js";
 import caisse from "./caisse.js";
 import plaque from "./plaque.js";
 import porte from "./porte.js";
+import pente from "./pente.js";
+import courant from "./courant.js";
 
-export const TYPES = { bloc, mobile, fragile, trampoline, checkpoint, arrivee, etiquette, caisse, plaque, porte };
+export const TYPES = { bloc, mobile, fragile, trampoline, checkpoint, arrivee, etiquette, caisse, plaque, porte, pente, courant };

@@ -21,7 +21,9 @@ function solSous(p) {
   const l = candidats(p.x, p.x, p.z, p.z);
   for (let i = 0; i < l.length; i++) {
     const b = l[i];
-    if (b.solide && p.x > b.x && p.x < b.x + b.w && p.z > b.z && p.z < b.z + b.d && b.y + b.h <= p.y + 0.01) top = Math.max(top, b.y + b.h);
+    if (!b.solide || p.x <= b.x || p.x >= b.x + b.w || p.z <= b.z || p.z >= b.z + b.d) continue;
+    const h = b.pente ? b.hauteur(p.x, p.z) : b.y + b.h;
+    if (h <= p.y + 0.01) top = Math.max(top, h);
   }
   return top;
 }

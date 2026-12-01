@@ -47,6 +47,20 @@ export function fabriquer(niveau) {
     plaque(cx, haut, cz, w, d, lien, poids) { return n.ajouter({ type: "plaque", x: cx - w / 2, y: haut, z: cz - d / 2, w, d, lien, poids: poids || 1 }); },
     // Porte par son coin bas. Elle monte quand ses plaques sont enfoncées. options : { toutes: true }
     porte(x, y, z, w, h, d, lien, options) { return n.ajouter(Object.assign({ type: "porte", x, y, z, w, h, d, lien }, options)); },
+    // Pente posée sur (x, z, w, d) : dessus à haut1 au début et haut2 à la fin, le long de l'axe (« z » par défaut).
+    pente(x, z, w, d, base, haut1, haut2, axe, aspect) { return n.ajouter({ type: "pente", x, z, w, d, base, haut1, haut2, axe: axe || "z", aspect: aspect || "herbe" }); },
+    // Courant d'eau : surface à surf1 au début et surf2 à la fin, il coule vers le côté le plus bas.
+    courant(x, z, w, d, surf1, surf2, axe, force) { return n.ajouter({ type: "courant", x, z, w, d, surf1, surf2, axe: axe || "z", force }); },
+    // Rivière toute faite le long de z : lit en pente + deux berges + l'eau. x, z : coin de départ (côté haut),
+    // largeur du lit, longueur, hauteur du lit au départ et à l'arrivée. options : { profondeur, berge, force, aspectLit }
+    riviere(x, z, largeur, longueur, lit1, lit2, o) {
+      o = o || {};
+      const prof = o.profondeur || 0.5, berge = o.berge != null ? o.berge : 1.2, bas = Math.min(lit1, lit2) - 1;
+      n.pente(x, z, largeur, longueur, bas, lit1, lit2, "z", o.aspectLit || "#9c8a64");
+      n.pente(x - 1, z, 1, longueur, bas, lit1 + berge, lit2 + berge, "z");
+      n.pente(x + largeur, z, 1, longueur, bas, lit1 + berge, lit2 + berge, "z");
+      n.courant(x, z, largeur, longueur, lit1 + prof, lit2 + prof, "z", o.force);
+    },
     texte(texte, x, y, z) { return n.ajouter({ type: "etiquette", texte, x, y, z }); },
     // { ciel, brouillard: [début, fin], mer: hauteur ou null, couleurMer }
     ambiance(a) { ambiance = a; },

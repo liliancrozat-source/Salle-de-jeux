@@ -28,6 +28,12 @@ export default {
     [-20, -24, -28].forEach((z) => n.fragile(-20, 3, z, 2.5, 2.5));
     n.texte("Fragiles", -20, 5.2, -18);
 
+    // --- Rivière en pente (côté droit, au fond) : on monte l'escalier et on se laisse emporter ---
+    n.bloc(22, 0, -30, 6, 4, 4);                                    // butte en haut de la rivière
+    [1, 2, 3].forEach((h, i) => n.bloc(18 + i, 0, -30, 1, h, 4));     // escalier pour y monter
+    n.riviere(23, -26, 4, 26, 3.5, 0, { force: 3.5 });              // descend de 3,5 à 0 sur 26 blocs
+    n.texte("Rivière : laisse-toi porter", 25, 6.5, -28);
+
     // --- Objets coop (derrière le départ) : plaques, portes, caisses ---
     n.texte("Retourne-toi : portes et caisses", 0, 2.6, 9);
     const P = C.pierre, H = 7;
