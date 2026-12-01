@@ -27,9 +27,9 @@ function emettre(nom, a, b) { (ecouteurs[nom] || []).forEach((f) => f(a, b)); }
 const une = (liste) => liste.some((k) => k && touches[k]);
 // Directions demandées : f = avant (1) / arrière (-1), l = droite (1) / gauche (-1)
 export function directions() {
-  if (!entrees.actif) return { av: false, re: false, ga: false, dr: false, f: 0, l: 0, courir: false };
+  if (!entrees.actif) return { av: false, re: false, ga: false, dr: false, f: 0, l: 0 };
   const av = une(AVANT()), re = une(ARRIERE()), ga = une(GAUCHE()), dr = une(DROITE());
-  return { av, re, ga, dr, f: (av ? 1 : 0) - (re ? 1 : 0), l: (dr ? 1 : 0) - (ga ? 1 : 0), courir: !!(T.courir && touches[T.courir]) };
+  return { av, re, ga, dr, f: (av ? 1 : 0) - (re ? 1 : 0), l: (dr ? 1 : 0) - (ga ? 1 : 0) };
 }
 export function tientSaut() { return entrees.actif && une(SAUT); }
 export function relacher() { for (const k in touches) touches[k] = false; }
@@ -53,6 +53,7 @@ addEventListener("keydown", (e) => {
     if (!deja) {
       if (SAUT.includes(e.code)) emettre("saut");
       if (AVANT().includes(e.code)) emettre("avancer");
+      if (T.courir === e.code) emettre("courir");
       emettre("jeu");
     }
     return;

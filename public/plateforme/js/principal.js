@@ -90,6 +90,7 @@ initMenu({
 // ---------- Commandes ----------
 sur("saut", () => J.appuiSaut());
 sur("avancer", () => J.appuiAvancer());
+sur("courir", () => J.appuiCourir());
 sur("avancerLache", () => J.lacherAvancer());
 sur("jeu", () => { demarrerChrono(); if (!aJoue) { aJoue = true; majClic(false); } });
 sur("clicJeu", () => { if (!aJoue && entrees.actif) { aJoue = true; majClic(false); } });

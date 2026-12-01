@@ -9,7 +9,7 @@ export const ACTIONS = [
   ["reculer", "Reculer", "KeyS"],
   ["gauche", "Aller à gauche", "KeyA"],
   ["droite", "Aller à droite", "KeyD"],
-  ["courir", "Courir (garder appuyé)", null]
+  ["courir", "Courir (un appui, reste actif tant qu'on bouge)", null]
 ];
 // Touches qu'on ne peut pas prendre : elles ont déjà un rôle.
 export const RESERVEES = new Set(["Escape", "Tab", "KeyM", "KeyR", "Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);

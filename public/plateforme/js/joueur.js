@@ -20,7 +20,7 @@ export class Joueur {
     this.sol = true; this.support = null;
     this.coyote = 0; this.tampon = 0;
     this.doubleDispo = true; this.propulse = false;
-    this.sprint = false; this.dernierAvance = -10; this.sprintTouche = false;
+    this.sprint = false; this.dernierAvance = -10; this.sprintVerrou = false; this.verrouABouge = false;
     this.mur = { nx: 0, nz: 0, t: 0, contact: false }; // dernier mur touché en l'air (normale, délai de grâce)
     this.glisse = false;   // en train de glisser le long d'un mur
     this.blocage = 0;      // temps restant sans contrôle après un saut contre un mur
@@ -31,7 +31,7 @@ export class Joueur {
 
   placer(x, y, z, angle) {
     this.p.set(x, y, z); this.v.set(0, 0, 0);
-    this.sol = true; this.support = null; this.doubleDispo = true; this.sprint = false; this.sprintTouche = false; this.propulse = false;
+    this.sol = true; this.support = null; this.doubleDispo = true; this.sprint = false; this.sprintVerrou = false; this.propulse = false;
     this.mur.t = 0; this.mur.contact = false; this.glisse = false; this.blocage = 0;
     if (angle != null) this.angle = angle;
   }
@@ -47,7 +47,12 @@ export class Joueur {
     if (t - this.dernierAvance < R.doubleAppui) this.sprint = true;
     this.dernierAvance = t;
   }
-  lacherAvancer() { if (!this.sprintTouche) this.sprint = false; }
+  lacherAvancer() { if (!this.sprintVerrou) this.sprint = false; }
+  // Touche « courir » : un appui et on court tant qu'on bouge ; un second appui arrête.
+  appuiCourir() {
+    if (this.sprintVerrou) { this.sprintVerrou = false; this.sprint = false; return; }
+    this.sprintVerrou = true; this.verrouABouge = false;
+  }
 
   sauter() { this.v.y = Math.sqrt(2 * R.gravite * R.saut); this.sol = false; this.coyote = 0; this.tampon = 0; this.ecrase = -0.6; }
   doubleSaut() {
@@ -90,12 +95,14 @@ export class Joueur {
     const ctrl = this.sol ? 1 : this.blocage > 0 ? 0 : R.airControle;
     let hx = v.x, hz = v.z;
     const lm = Math.hypot(mx, mz);
-    // touche « courir » : on court tant qu'elle est enfoncée, dans toutes les directions
-    if (dirs.courir && lm > 0) { this.sprint = true; this.sprintTouche = true; }
-    else if (this.sprintTouche) { this.sprint = false; this.sprintTouche = false; }
+    // sprint bloqué par la touche « courir » : dans toutes les directions, jusqu'à ce qu'on s'arrête
+    if (this.sprintVerrou) {
+      if (lm > 0) { this.sprint = true; this.verrouABouge = true; }
+      else if (this.verrouABouge) { this.sprint = false; this.sprintVerrou = false; }
+    }
     if (lm > 0) {
       const amp = Math.min(1, lm); mx /= lm; mz /= lm;
-      if ((!f || f < 0) && !this.sprintTouche) this.sprint = false; // double appui : seulement en avançant
+      if ((!f || f < 0) && !this.sprintVerrou) this.sprint = false; // double appui : seulement en avançant
       const vmax = R.vitesse * (this.sprint ? R.sprint : 1);
       let ex = mx * vmax * amp - hx, ez = mz * vmax * amp - hz;
       const le = Math.hypot(ex, ez), pas = R.accel * ctrl * dt;
