@@ -84,3 +84,13 @@ export function majJoueurs() {
     NET.joueurs.map((j) => '<div><i style="background:#' + new THREE.Color(COULEURS[j.slot % 4]).getHexString() + '"></i>' + texte(j.nom) +
       (j.id === NET.moi ? " (toi)" : "") + (j.id === NET.hote ? ' <span class="hote">hôte</span>' : "") + "</div>").join("");
 }
+
+// ---------- Rappel des touches (suit les touches choisies dans le menu) ----------
+import { T, nomTouche, surChangement } from "./touches.js";
+function majAide() {
+  $("h-bouger").textContent = [T.avancer, T.gauche, T.reculer, T.droite].map(nomTouche).join("");
+  const av = nomTouche(T.avancer);
+  $("h-sprint").textContent = T.courir ? nomTouche(T.courir) + " ou " + av + " " + av + " : courir" : av + " " + av + " : courir";
+}
+surChangement(majAide);
+majAide();

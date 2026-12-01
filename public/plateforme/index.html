@@ -65,6 +65,16 @@ kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1
 #m-niv-aide{color:var(--encre-2);font-size:13px;margin:6px 0 0}
 #m-partie{margin:0 0 6px}
 #m-partie b{color:var(--accent);font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.onglets{display:flex;gap:6px;margin:14px 0 2px;border-bottom:1px solid var(--ligne)}
+#menu .onglets button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--encre-2);font-weight:700}
+#menu .onglets button.on{color:var(--encre);border-bottom-color:var(--accent)}
+#m-touches{display:grid;gap:8px;margin-top:12px}
+.touche{display:flex;align-items:center;gap:8px}
+.touche span{flex:1;font-weight:600}
+#menu .touche button.k{min-width:150px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+#menu .touche button.k.attente{border-color:var(--accent);color:var(--accent)}
+#menu .touche button.x{padding:11px 12px}
+.touche small{display:block;color:var(--encre-2);font-weight:400;font-size:12px}
 #m-err{color:#ff8f8f;min-height:1.3em;margin-top:8px;font-weight:600}
 
 #joueurs{position:absolute;right:12px;bottom:12px;padding:10px 14px;font-size:13px;min-width:170px}
@@ -84,7 +94,7 @@ kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1
   <div id="h-chrono">Temps : <b id="h-t">0:00.00</b> <b id="h-v"></b></div>
   <div>Chutes : <b id="h-c">0</b><span id="h-cp-l"> · Checkpoint : <b id="h-cp">0 / 0</b></span></div>
   <div id="h-r-l">Meilleur temps : <b id="h-r">–</b></div>
-  <div class="t">ZQSD : bouger · Z Z : sprint · Espace : sauter, encore en l'air : double saut<br>Souris : caméra · R : recommencer · M : menu · Tab : réglages</div>
+  <div class="t"><span id="h-bouger">ZQSD</span> : bouger · <span id="h-sprint">Z Z : sprint</span> · Espace : sauter, encore en l'air : double saut<br>Souris : caméra · R : recommencer · Échap : menu</div>
 </div>
 <div id="annonce" hidden></div>
 <div id="clic" hidden><b>C'est parti</b>La caméra suit toute seule, clique et bouge la souris pour la tourner.</div>
@@ -101,6 +111,12 @@ kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1
 <div id="menu" hidden><div class="boite">
   <h2>Plateforme</h2>
   <p class="sous">Seul ou jusqu'à 4 en ligne, chacun sur son ordi.</p>
+  <div class="onglets" role="tablist">
+    <button type="button" role="tab" class="on" data-onglet="partie">Partie</button>
+    <button type="button" role="tab" data-onglet="touches">Touches</button>
+    <button type="button" role="tab" data-onglet="reglages">Réglages</button>
+  </div>
+  <div id="m-onglet-partie">
 
   <h3>Niveau</h3>
   <div id="m-niveaux"></div>
@@ -120,6 +136,14 @@ kbd{background:#2a2f45;border:1px solid var(--ligne);border-radius:6px;padding:1
     <p id="m-partie"></p>
     <button type="button" class="p plein" id="m-lancer">Lancer ce niveau pour tout le monde</button>
     <button type="button" class="plein discret" id="m-quitter">Quitter la partie</button>
+  </div>
+
+  </div>
+
+  <div id="m-onglet-touches" hidden>
+    <p class="sous">Clique sur une touche puis appuie sur celle que tu veux. Échap pour annuler. Les flèches marchent toujours pour se déplacer.</p>
+    <div id="m-touches"></div>
+    <button type="button" class="plein discret" id="m-touches-defaut">Remettre les touches de départ</button>
   </div>
 
   <div id="m-err" role="status"></div>

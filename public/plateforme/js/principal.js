@@ -26,7 +26,7 @@ import { majEffets, lancerAnneau } from "./effets.js";
 import { partie, surPartie, recommencer, avancerTemps, demarrerChrono, pointDeReapparition } from "./partie.js";
 import { NET, surReseau, envoyerEtat, envoyerEvt, choisirNiveau, enLigne } from "./reseau.js";
 import { ajouterAutre, retirerAutre, retirerTous, idsAutres, recevoirEtat, majAutres, afficherAutres, boites } from "./autres.js";
-import { majHud, annonce, afficherFin, cacherFin, afficherNiveau, majClic, basculerReglages, majJoueurs } from "./hud.js";
+import { majHud, annonce, afficherFin, cacherFin, afficherNiveau, majClic, basculerReglages, reglagesOuverts, majJoueurs } from "./hud.js";
 import { initMenu, ouvrirMenu, fermerMenu, menuOuvert, majMenu } from "./menu.js";
 import { trouverNiveau } from "./niveaux/index.js";
 import { lireLocal } from "./outils.js";
@@ -78,6 +78,7 @@ initMenu({
   lancerPourTous: (id) => choisirNiveau(id),
   quitte: () => { retirerTous(); changerCouleur(MOI, COULEURS[0]); majJoueurs(); },
   annonce,
+  reglages: () => { if (!reglagesOuverts()) basculerReglages(); },
   ouvert: (oui) => {
     entrees.actif = !oui;
     if (oui) { relacher(); libererSouris(); }
@@ -92,8 +93,17 @@ sur("avancerLache", () => J.lacherAvancer());
 sur("jeu", () => { demarrerChrono(); if (!aJoue) { aJoue = true; majClic(false); } });
 sur("clicJeu", () => { if (!aJoue && entrees.actif) { aJoue = true; majClic(false); } });
 sur("verrou", (v) => majClic(!v && !aJoue && entrees.actif));
+// Échap (ou M) : ouvre / ferme le menu. Avec la souris capturée, le navigateur peut envoyer
+// à la fois la libération de la souris et la touche : on ne compte qu'un seul Échap.
+let dernierEchap = 0;
+function basculerMenu() {
+  const t = performance.now(); if (t - dernierEchap < 400) return; dernierEchap = t;
+  if (reglagesOuverts()) { basculerReglages(); return; }
+  menuOuvert() ? fermerMenu() : ouvrirMenu();
+}
+sur("echap", basculerMenu);
 sur("touche", (code) => {
-  if (code === "KeyM" || (code === "Escape" && menuOuvert())) { menuOuvert() ? fermerMenu() : ouvrirMenu(); return; }
+  if (code === "KeyM") { basculerMenu(); return; }
   if (menuOuvert()) return;
   if (code === "Tab") { if (basculerReglages()) libererSouris(); }
   else if (code === "KeyR") recommencerLocal();

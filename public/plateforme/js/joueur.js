@@ -20,7 +20,7 @@ export class Joueur {
     this.sol = true; this.support = null;
     this.coyote = 0; this.tampon = 0;
     this.doubleDispo = true; this.propulse = false;
-    this.sprint = false; this.dernierAvance = -10;
+    this.sprint = false; this.dernierAvance = -10; this.sprintTouche = false;
     this.ecrase = 0;       // écrasement visuel à l'atterrissage (négatif = étiré au saut)
     this.surDoubleSaut = null;
     this.surChute = null;
@@ -28,7 +28,7 @@ export class Joueur {
 
   placer(x, y, z, angle) {
     this.p.set(x, y, z); this.v.set(0, 0, 0);
-    this.sol = true; this.support = null; this.doubleDispo = true; this.sprint = false; this.propulse = false;
+    this.sol = true; this.support = null; this.doubleDispo = true; this.sprint = false; this.sprintTouche = false; this.propulse = false;
     if (angle != null) this.angle = angle;
   }
 
@@ -42,7 +42,7 @@ export class Joueur {
     if (t - this.dernierAvance < R.doubleAppui) this.sprint = true;
     this.dernierAvance = t;
   }
-  lacherAvancer() { this.sprint = false; }
+  lacherAvancer() { if (!this.sprintTouche) this.sprint = false; }
 
   sauter() { this.v.y = Math.sqrt(2 * R.gravite * R.saut); this.sol = false; this.coyote = 0; this.tampon = 0; this.ecrase = -0.6; }
   doubleSaut() {
@@ -74,9 +74,12 @@ export class Joueur {
     const ctrl = this.sol ? 1 : R.airControle;
     let hx = v.x, hz = v.z;
     const lm = Math.hypot(mx, mz);
+    // touche « courir » : on court tant qu'elle est enfoncée, dans toutes les directions
+    if (dirs.courir && lm > 0) { this.sprint = true; this.sprintTouche = true; }
+    else if (this.sprintTouche) { this.sprint = false; this.sprintTouche = false; }
     if (lm > 0) {
       const amp = Math.min(1, lm); mx /= lm; mz /= lm;
-      if (!f || f < 0) this.sprint = false;
+      if ((!f || f < 0) && !this.sprintTouche) this.sprint = false; // double appui : seulement en avançant
       const vmax = R.vitesse * (this.sprint ? R.sprint : 1);
       let ex = mx * vmax * amp - hx, ez = mz * vmax * amp - hz;
       const le = Math.hypot(ex, ez), pas = R.accel * ctrl * dt;

@@ -4,6 +4,8 @@ import { NIVEAUX } from "./niveaux/index.js";
 import { NET, enLigne, estHote, creerPartie, rejoindrePartie, quitterPartie } from "./reseau.js";
 import { texte, lireLocal, ecrireLocal } from "./outils.js";
 import { monde } from "./monde.js";
+import { ACTIONS, RESERVEES, T, attribuer, retirer, touchesParDefaut, nomTouche, surChangement } from "./touches.js";
+import { entrees } from "./entrees.js";
 
 const $ = (id) => document.getElementById(id);
 let actions = null, choix = lireLocal("pf-niveau", NIVEAUX[0].id), enJeu = false;
@@ -50,12 +52,48 @@ function majBoutons() {
 export function ouvrirMenu(partieEnCours) {
   enJeu = partieEnCours !== false && !!monde.niveau;
   if (enLigne()) choix = NET.niveau;
-  erreur("");
+  onglet("partie");
   dessinerNiveaux(); majBoutons();
   $("menu").hidden = false;
   actions.ouvert(true);
 }
-export function fermerMenu() { $("menu").hidden = true; actions.ouvert(false); }
+export function fermerMenu() { entrees.capture = null; $("menu").hidden = true; actions.ouvert(false); }
+
+// ---------- Onglets ----------
+function onglet(nom) {
+  if (nom === "reglages") { fermerMenu(); actions.reglages(); return; }
+  document.querySelectorAll("#menu .onglets button").forEach((b) => b.classList.toggle("on", b.dataset.onglet === nom));
+  $("m-onglet-partie").hidden = nom !== "partie";
+  $("m-onglet-touches").hidden = nom !== "touches";
+  entrees.capture = null; erreur("");
+  if (nom === "touches") dessinerTouches();
+}
+
+// ---------- Touches ----------
+let enAttente = null;
+function dessinerTouches() {
+  $("m-touches").innerHTML = ACTIONS.map(([a, libelle]) => {
+    const attente = enAttente === a;
+    const sous = a === "courir" && !T.courir ? "<small>Sans touche : double appui sur avancer</small>" : "";
+    return '<div class="touche"><span>' + texte(libelle) + sous + "</span>" +
+      '<button type="button" class="k' + (attente ? " attente" : "") + '" data-action="' + a + '">' + (attente ? "Appuie sur une touche…" : texte(nomTouche(T[a]))) + "</button>" +
+      (a === "courir" && T.courir ? '<button type="button" class="x" data-retirer="courir" aria-label="Retirer la touche">×</button>' : "") + "</div>";
+  }).join("");
+  $("m-touches").querySelectorAll("button.k").forEach((b) => {
+    b.onclick = () => {
+      const a = b.dataset.action;
+      enAttente = a; erreur(""); dessinerTouches();
+      entrees.capture = (code) => {
+        enAttente = null;
+        if (code && RESERVEES.has(code)) erreur("« " + nomTouche(code) + " » sert déjà à autre chose (sauter, menu, recommencer, flèches).");
+        else if (code) { erreur(""); attribuer(a, code); }
+        dessinerTouches();
+      };
+    };
+  });
+  $("m-touches").querySelectorAll("button.x").forEach((b) => { b.onclick = () => { retirer(b.dataset.retirer); dessinerTouches(); }; });
+}
+surChangement(() => { if (menuOuvert() && !$("m-onglet-touches").hidden) dessinerTouches(); });
 // Rafraîchit le menu s'il est ouvert (un joueur arrive, l'hôte change...).
 export function majMenu() { if (menuOuvert()) { if (enLigne() && !estHote()) choix = NET.niveau; dessinerNiveaux(); majBoutons(); } }
 
@@ -83,4 +121,6 @@ export function initMenu(a) {
   $("m-lancer").onclick = () => { actions.lancerPourTous(choix); fermerMenu(); };
   $("m-quitter").onclick = () => { quitterPartie(); actions.quitte(); dessinerNiveaux(); majBoutons(); };
   $("m-reprendre").onclick = fermerMenu;
+  document.querySelectorAll("#menu .onglets button").forEach((b) => { b.onclick = () => onglet(b.dataset.onglet); });
+  $("m-touches-defaut").onclick = () => { touchesParDefaut(); erreur(""); dessinerTouches(); };
 }
