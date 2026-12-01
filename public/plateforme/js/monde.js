@@ -30,8 +30,17 @@ export const monde = {
 const ctx = {
   groupe: null, touffes: [], obstacles: monde.obstacles, tempsServeur, tempsPartage,
   emettre(inst, msg) { if (emetteur) emetteur(Object.assign({ id: inst.id }, msg)); },
-  signaler(nom, donnee) { (ecouteurs[nom] || []).forEach((f) => f(donnee)); }
+  signaler(nom, donnee) { (ecouteurs[nom] || []).forEach((f) => f(donnee)); },
+  elements: monde.elements,
+  moi: () => "solo",   // identifiant du joueur local (remplacé en ligne)
+  corps: () => [],     // positions des pieds de tous les joueurs : [{ x, y, z }]
+  candidats: null      // rempli plus bas
 };
+ctx.candidats = (x0, x1, z0, z1) => candidats(x0, x1, z0, z1);
+
+// Branchements fournis par le jeu : qui suis-je, où sont les joueurs.
+export function brancherIdentite(fn) { ctx.moi = fn; }
+export function brancherCorps(fn) { ctx.corps = fn; }
 
 // Écouter ce que signalent les éléments ("checkpoint", "arrivee", ...).
 export function surMonde(nom, fn) { (ecouteurs[nom] || (ecouteurs[nom] = [])).push(fn); }
@@ -59,7 +68,7 @@ export function candidats(x0, x1, z0, z1) {
 }
 
 // Appelle une fonction du type d'un élément si elle existe (pose, porte...).
-export function appeler(inst, nom, J) { const f = inst && inst.T && inst.T[nom]; return f ? f(inst, J, ctx) : undefined; }
+export function appeler(inst, nom, J, a, b) { const f = inst && inst.T && inst.T[nom]; return f ? f(inst, J, ctx, a, b) : undefined; }
 
 function vider() {
   if (groupe) { scene.remove(groupe); liberer(groupe); }

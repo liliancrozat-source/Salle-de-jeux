@@ -92,6 +92,10 @@ const SONS = {
   },
   accroche: (v) => { souffle(0.07, "lowpass", 600, 0.3 * v); bip(180, 120, 0.08, "triangle", 0.2 * v); },
   grimpe: (v) => bip(220, 520, 0.2, "triangle", 0.18 * v),
+  clic: (v) => { bip(900, 600, 0.05, "square", 0.08 * v); souffle(0.04, "lowpass", 900, 0.15 * v); },
+  declic: (v) => bip(500, 350, 0.05, "square", 0.06 * v),
+  porte: (v) => { souffle(0.45, "lowpass", 260, 0.35 * v); bip(90, 70, 0.45, "sawtooth", 0.05 * v); },
+  frotte: (v) => souffle(0.18, "bandpass", 420, 0.25 * v, null, null, 1.5),
   chute: (v) => bip(700, 70, 0.7, "sine", 0.25 * v)
 };
 

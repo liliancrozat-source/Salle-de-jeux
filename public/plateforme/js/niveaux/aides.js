@@ -40,6 +40,13 @@ export function fabriquer(niveau) {
     // Checkpoints numérotés dans l'ordre où on les pose.
     checkpoint(x, y, z) { if (!nbCheckpoints) nbCheckpoints = 1; return n.ajouter({ type: "checkpoint", index: nbCheckpoints++, x, y, z }); },
     arrivee(x, y, z, angle) { return n.ajouter({ type: "arrivee", x, y, z, angle: angle || 0 }); },
+    // Caisse à pousser, centrée en (cx, cz), posée à la hauteur « haut ». taille : côté en blocs.
+    caisse(cx, haut, cz, taille) { const t = taille || 1; return n.ajouter({ type: "caisse", x: cx - t / 2, y: haut, z: cz - t / 2, w: t, h: t, d: t }); },
+    // Plaque de pression posée sur le sol à la hauteur « haut ». lien : nom des portes qu'elle ouvre.
+    // poids : nombre de joueurs ou de caisses nécessaires.
+    plaque(cx, haut, cz, w, d, lien, poids) { return n.ajouter({ type: "plaque", x: cx - w / 2, y: haut, z: cz - d / 2, w, d, lien, poids: poids || 1 }); },
+    // Porte par son coin bas. Elle monte quand ses plaques sont enfoncées. options : { toutes: true }
+    porte(x, y, z, w, h, d, lien, options) { return n.ajouter(Object.assign({ type: "porte", x, y, z, w, h, d, lien }, options)); },
     texte(texte, x, y, z) { return n.ajouter({ type: "etiquette", texte, x, y, z }); },
     // { ciel, brouillard: [début, fin], mer: hauteur ou null, couleurMer }
     ambiance(a) { ambiance = a; },

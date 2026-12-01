@@ -31,5 +31,8 @@ import trampoline from "./trampoline.js";
 import checkpoint from "./checkpoint.js";
 import arrivee from "./arrivee.js";
 import etiquette from "./etiquette.js";
+import caisse from "./caisse.js";
+import plaque from "./plaque.js";
+import porte from "./porte.js";
 
-export const TYPES = { bloc, mobile, fragile, trampoline, checkpoint, arrivee, etiquette };
+export const TYPES = { bloc, mobile, fragile, trampoline, checkpoint, arrivee, etiquette, caisse, plaque, porte };

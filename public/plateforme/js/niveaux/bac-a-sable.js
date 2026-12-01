@@ -27,5 +27,25 @@ export default {
     n.texte("Ascenseur", 20, 3.2, 12);
     [-20, -24, -28].forEach((z) => n.fragile(-20, 3, z, 2.5, 2.5));
     n.texte("Fragiles", -20, 5.2, -18);
+
+    // --- Objets coop (derrière le départ) : plaques, portes, caisses ---
+    n.texte("Retourne-toi : portes et caisses", 0, 2.6, 9);
+    const P = C.pierre, H = 7;
+    // façade avec deux portes, salle du fond séparée en deux
+    n.bloc(-12, 0, 20, 3.5, H, 1, P); n.bloc(-6.5, 0, 20, 13, H, 1, P); n.bloc(8.5, 0, 20, 3.5, H, 1, P);
+    n.bloc(-8.5, 3, 20, 2, H - 3, 1, P); n.bloc(6.5, 3, 20, 2, H - 3, 1, P);    // au-dessus des portes
+    n.bloc(-12, 0, 27, 24, H, 1, P); n.bloc(-12, 0, 21, 1, H, 6, P); n.bloc(11, 0, 21, 1, H, 6, P); n.bloc(-0.5, 0, 21, 1, H, 6, P);
+    // porte A : une plaque, un poids suffit
+    n.plaque(-7.5, 0, 15, 2, 2, "A", 1);
+    n.porte(-8.5, 0, 20, 2, 3, 1, "A");
+    n.caisse(-3, 0, 13);
+    n.texte("Plaque A", -7.5, 2.2, 15);
+    n.texte("Porte A ouverte !", -6, 2.5, 24);
+    // porte B : il faut deux poids (deux joueurs, ou un joueur et une caisse)
+    n.plaque(7.5, 0, 15, 2, 2, "B", 2);
+    n.porte(6.5, 0, 20, 2, 3, 1, "B");
+    n.caisse(3, 0, 13);
+    n.texte("Plaque B : il faut 2 poids", 7.5, 2.2, 15);
+    n.texte("Porte B ouverte !", 6, 2.5, 24);
   }
 };

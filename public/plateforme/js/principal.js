@@ -19,7 +19,7 @@ import { PAS, COULEURS } from "./config.js";
 import { moteur, scene, cam, suivreSoleil } from "./rendu.js";
 import { entrees, sur, directions, tientSaut, relacher, libererSouris } from "./entrees.js";
 import { vue, majCamera, placerDerriere } from "./camera.js";
-import { monde, charger, majMonde, animerMonde, brancherEmetteur, messageElement } from "./monde.js";
+import { monde, charger, majMonde, animerMonde, brancherEmetteur, messageElement, brancherIdentite, brancherCorps } from "./monde.js";
 import { Joueur } from "./joueur.js";
 import { creerBonhomme, animerBonhomme, changerCouleur } from "./bonhomme.js";
 import { majEffets, lancerAnneau } from "./effets.js";
@@ -64,6 +64,16 @@ surPartie("arrivee", (t) => { jouer("arrivee"); afficherFin(t); libererSouris();
 
 // ---------- Réseau ----------
 brancherEmetteur(envoyerEvt);
+brancherIdentite(() => (enLigne() && NET.moi) || "solo");
+// Pieds de tous les corps qui pèsent (joueurs et caisses) : utilisé par les plaques de pression.
+const corps = [];
+brancherCorps(() => {
+  corps.length = 0;
+  corps.push({ x: J.p.x, y: J.p.y, z: J.p.z, local: true });
+  for (const b of boites) corps.push({ x: b.cx, y: b.y, z: b.cz });
+  for (const e of monde.mobiles) if (e.type === "caisse") corps.push({ x: e.x + e.w / 2, y: e.y, z: e.z + e.d / 2, caisse: true });
+  return corps;
+});
 surReseau("evt", messageElement);
 surReseau("etat", (id, m) => recevoirEtat(id, m.e, m.t));
 surReseau("joueurs", (liste) => {
@@ -153,4 +163,6 @@ ouvrirMenu(false);
 requestAnimationFrame(boucle);
 
 // Accès pour les tests automatiques et le débogage dans la console.
-window.__pf = { J, monde, partie, NET, vue, tp: (x, y, z) => { J.p.set(x, y, z); J.v.set(0, 0, 0); }, lancer };
+window.__pf = { J, monde, partie, NET, vue, tp: (x, y, z) => { J.p.set(x, y, z); J.v.set(0, 0, 0); }, lancer,
+  // un pas de jeu complet avec des commandes simulées (tests automatiques)
+  pas: (dirs, tient, yaw) => { majMonde(PAS); majAutres(); J.etape(PAS, dirs, !!tient, yaw, boites); avancerTemps(PAS); } };

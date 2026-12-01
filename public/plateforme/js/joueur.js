@@ -141,6 +141,7 @@ export class Joueur {
   etape(dt, dirs, tient, yaw, autres) {
     const p = this.p, v = this.v;
     this.relache = Math.max(0, this.relache - dt);
+    this.pousse = Math.max(0, (this.pousse || 0) - dt);
 
     // 0. suspendu à un rebord ou en train de se hisser : pas de physique normale
     if (this.grimpe) { this.majGrimpe(dt); zonesMonde(this); return; }
@@ -170,7 +171,7 @@ export class Joueur {
     if (lm > 0) {
       const amp = Math.min(1, lm); mx /= lm; mz /= lm;
       if ((!f || f < 0) && !this.sprintVerrou) this.sprint = false; // double appui : seulement en avançant
-      const vmax = R.vitesse * (this.sprint ? R.sprint : 1);
+      const vmax = R.vitesse * (this.sprint ? R.sprint : 1) * (this.pousse > 0 ? 0.5 : 1); // plus lent en poussant une caisse
       let ex = mx * vmax * amp - hx, ez = mz * vmax * amp - hz;
       const le = Math.hypot(ex, ez), pas = R.accel * ctrl * dt;
       if (le > pas) { ex *= pas / le; ez *= pas / le; }
@@ -263,11 +264,20 @@ export class Joueur {
     this.mur.nx = nx; this.mur.nz = nz; this.mur.t = 0.15; this.mur.contact = true; this.mur.b = b;
   }
 
+  // On marche contre un objet poussable : il essaie d'avancer d'autant (renvoie vrai s'il a bougé).
+  pousser(b, axe, q) {
+    if (!this.sol) return false; // on ne pousse que les pieds au sol
+    const fait = appeler(b, "pousser", this, axe, q + (q > 0 ? 2e-4 : -2e-4)) || 0; // petite marge : sinon l'arrondi nous laisse « collés »
+    if (fait) this.pousse = 0.12;
+    return fait !== 0;
+  }
+
   resoudreX(solides, dep) {
     const p = this.p;
     for (let i = 0; i < solides.length; i++) {
       const b = solides[i];
       if (!b.solide || !chevauche(p, b)) continue;
+      if (b.poussable && dep !== 0 && this.pousser(b, "x", dep > 0 ? p.x + LARG - b.x : -(b.x + b.w - (p.x - LARG))) && !chevauche(p, b)) continue;
       const droite = dep > 0 || (dep === 0 && p.x < b.x + b.w / 2);
       p.x = droite ? b.x - LARG - 1e-4 : b.x + b.w + LARG + 1e-4;
       this.v.x = 0;
@@ -279,6 +289,7 @@ export class Joueur {
     for (let i = 0; i < solides.length; i++) {
       const b = solides[i];
       if (!b.solide || !chevauche(p, b)) continue;
+      if (b.poussable && dep !== 0 && this.pousser(b, "z", dep > 0 ? p.z + LARG - b.z : -(b.z + b.d - (p.z - LARG))) && !chevauche(p, b)) continue;
       const avant = dep > 0 || (dep === 0 && p.z < b.z + b.d / 2);
       p.z = avant ? b.z - LARG - 1e-4 : b.z + b.d + LARG + 1e-4;
       this.v.z = 0;
